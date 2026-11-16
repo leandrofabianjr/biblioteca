@@ -1,21 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.9885 0.0057 84.57);
+  --surface: oklch(1 0 0);
+  --foreground: oklch(0.2891 0.0144 316.38);
+  --muted: oklch(0.5154 0.0297 346.59);
+  --border: oklch(0.9185 0.0273 267.52);
+  --primary: oklch(0.5196 0.076 264.71);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.9185 0.0273 267.52);
+  --secondary-foreground: oklch(0.3864 0.0554 267.58);
+  --success: oklch(0.5214 0.0713 158.61);
+  --warning: oklch(0.583 0.1097 82.49);
+  --danger: oklch(0.5815 0.1902 35.18);
+  --focus: oklch(0.5956 0.0797 265.46);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: oklch(0.247 0.0119 325.93);
+    --surface: oklch(0.2939 0.0137 325.92);
+    --foreground: oklch(0.9738 0.005 345.28);
+    --muted: oklch(0.8012 0.0205 349.2);
+    --border: oklch(0.4988 0.0309 273.63);
+    --primary: oklch(0.8556 0.0585 268);
+    --primary-foreground: oklch(0.3002 0.0416 268.51);
+    --secondary: oklch(0.4452 0.0354 272.43);
+    --secondary-foreground: oklch(0.9467 0.0209 271.19);
+    --success: oklch(0.745 0.0982 154.86);
+    --warning: oklch(0.9554 0.0671 103.01);
+    --danger: oklch(0.7559 0.1485 34.95);
+    --focus: oklch(0.8556 0.0585 268);
   }
 }
 
