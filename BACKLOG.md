@@ -5,12 +5,36 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
+### BIB-012 — Criar listagem paginada e filtrada reutilizável
+
+- Objetivo: estabelecer o padrão de listagens do sistema para recursos como itens, autores, gêneros, editoras e localizações.
+- Depende de: BIB-001.
+- Aceite:
+  - a página lê paginação, busca, filtros e ordenação da URL, valida a entrada com Zod e consulta somente o recorte solicitado no servidor;
+  - o componente reutilizável recebe os dados já consultados, renderiza filtros, resultado, paginação e estados vazio/erro/carregamento sem buscar a coleção inteira no cliente;
+  - a alteração de busca, filtros, ordenação ou página atualiza os parâmetros da URL e restaura a primeira página quando o recorte muda;
+  - a resposta da listagem expõe itens, total, página, tamanho da página e quantidade de páginas;
+  - o padrão permite filtros simples e de relações, sem acoplamento aos campos de `item`.
+- Verificação:
+  - testar parâmetros inválidos, páginas fora do intervalo, busca sem resultados e combinações de filtros;
+  - confirmar que a consulta usa `limit` e `offset` no servidor e que o cliente não recebe registros além da página atual;
+  - executar `npm run check` e `npm run build`.
+
 ### BIB-002 — Listar os itens do usuário
 
 - Objetivo: permitir que o usuário autenticado consulte seu acervo.
-- Depende de: BIB-001.
-- Aceite: a lista mostra somente itens do `ownerUuid` da sessão, com descrição, ano, localização e relações principais; inclui estados vazio, carregamento e erro.
-- Verificação: testar com itens de usuários diferentes e executar `npm run check`.
+- Depende de: BIB-012.
+- Aceite:
+  - usa a listagem paginada e filtrada do sistema, com consulta e paginação no servidor;
+  - mostra somente itens cujo `ownerUuid` corresponde ao usuário autenticado, com descrição, ano, localização, autores, gêneros e editoras;
+  - permite busca por descrição, filtro de ano (inicial e final), localização, autor, gênero e editora, além de ordenação por descrição, ano e atualização;
+  - suporta múltiplos filtros de relações quando a regra de interface exigir;
+  - inclui estados vazio, carregamento e erro, preservando filtros e página na URL;
+  - evita N+1 ao carregar as relações exibidas na página atual.
+- Verificação:
+  - testar busca, cada filtro isolado e combinações de filtros com dados de usuários diferentes;
+  - testar paginação, mudança de ordenação e retorno para a primeira página após alterar filtros;
+  - confirmar consultas parametrizadas e executar `npm run check`.
 
 ### BIB-003 — Cadastrar itens e relacionamentos
 
