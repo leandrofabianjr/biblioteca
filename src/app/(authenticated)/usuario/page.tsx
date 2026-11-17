@@ -1,5 +1,4 @@
 import { UserScreen } from "@/components/user-screen";
-
 import { getSession } from "@/lib/session";
 
 export const instant = false;
