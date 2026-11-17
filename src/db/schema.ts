@@ -1,18 +1,61 @@
-import { pgTable, uuid, timestamp, varchar, foreignKey, integer, text, index, primaryKey } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 
 
 export const user = pgTable("user", {
-	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	id: uuid("uuid").default(sql`uuid_generate_v4()`).primaryKey().notNull(),
 	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
 	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
 	deletedAt: timestamp({ mode: 'string' }),
-	googleUid: varchar("google_uid").notNull(),
+	googleUid: varchar("google_uid"),
 	email: varchar().notNull(),
+	emailVerified: boolean("email_verified").default(false).notNull(),
 	name: varchar().notNull(),
-	profilePictureUrl: varchar("profile_picture_url"),
+	image: varchar("profile_picture_url"),
 });
+
+export const session = pgTable("session", {
+	id: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	expiresAt: timestamp({ mode: 'string' }).notNull(),
+	token: text().notNull().unique(),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	ipAddress: text(),
+	userAgent: text(),
+	userId: uuid().notNull().references(() => user.id, { onDelete: "cascade" }),
+}, (table) => [
+	index("IDX_session_user_id").on(table.userId),
+]);
+
+export const account = pgTable("account", {
+	id: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	accountId: text().notNull(),
+	providerId: text().notNull(),
+	userId: uuid().notNull().references(() => user.id, { onDelete: "cascade" }),
+	accessToken: text(),
+	refreshToken: text(),
+	idToken: text(),
+	accessTokenExpiresAt: timestamp({ mode: 'string' }),
+	refreshTokenExpiresAt: timestamp({ mode: 'string' }),
+	scope: text(),
+	password: text(),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("IDX_account_user_id").on(table.userId),
+]);
+
+export const verification = pgTable("verification", {
+	id: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	identifier: text().notNull(),
+	value: text().notNull(),
+	expiresAt: timestamp({ mode: 'string' }).notNull(),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("IDX_verification_identifier").on(table.identifier),
+]);
 
 export const author = pgTable("author", {
 	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
@@ -24,7 +67,7 @@ export const author = pgTable("author", {
 }, (table) => [
 	foreignKey({
 			columns: [table.ownerUuid],
-			foreignColumns: [user.uuid],
+			foreignColumns: [user.id],
 			name: "FK_87219d8d5b68ea2598e6a5fe066"
 		}),
 ]);
@@ -41,7 +84,7 @@ export const item = pgTable("item", {
 }, (table) => [
 	foreignKey({
 			columns: [table.ownerUuid],
-			foreignColumns: [user.uuid],
+			foreignColumns: [user.id],
 			name: "FK_4d1a90eed01fc6f443198d30eac"
 		}),
 	foreignKey({
@@ -70,7 +113,7 @@ export const location = pgTable("location", {
 }, (table) => [
 	foreignKey({
 			columns: [table.ownerUuid],
-			foreignColumns: [user.uuid],
+			foreignColumns: [user.id],
 			name: "FK_6c70bf90a70a258abbf1e5da4d9"
 		}),
 ]);
@@ -85,7 +128,7 @@ export const genre = pgTable("genre", {
 }, (table) => [
 	foreignKey({
 			columns: [table.ownerUuid],
-			foreignColumns: [user.uuid],
+			foreignColumns: [user.id],
 			name: "FK_fc3cb57ed2d551066f78e9f8c44"
 		}),
 ]);
@@ -100,7 +143,7 @@ export const publisher = pgTable("publisher", {
 }, (table) => [
 	foreignKey({
 			columns: [table.ownerUuid],
-			foreignColumns: [user.uuid],
+			foreignColumns: [user.id],
 			name: "FK_bb84c0b066b54842eab59c50ff1"
 		}),
 ]);

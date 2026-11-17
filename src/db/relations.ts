@@ -4,7 +4,7 @@ import { user, author, item, location, genre, publisher, itemAuthors, itemGenres
 export const authorRelations = relations(author, ({one, many}) => ({
 	user: one(user, {
 		fields: [author.ownerUuid],
-		references: [user.uuid]
+		references: [user.id]
 	}),
 	itemAuthors: many(itemAuthors),
 }));
@@ -20,7 +20,7 @@ export const userRelations = relations(user, ({many}) => ({
 export const itemRelations = relations(item, ({one, many}) => ({
 	user: one(user, {
 		fields: [item.ownerUuid],
-		references: [user.uuid]
+		references: [user.id]
 	}),
 	location: one(location, {
 		fields: [item.locationUuid],
@@ -35,14 +35,14 @@ export const locationRelations = relations(location, ({one, many}) => ({
 	items: many(item),
 	user: one(user, {
 		fields: [location.ownerUuid],
-		references: [user.uuid]
+		references: [user.id]
 	}),
 }));
 
 export const genreRelations = relations(genre, ({one, many}) => ({
 	user: one(user, {
 		fields: [genre.ownerUuid],
-		references: [user.uuid]
+		references: [user.id]
 	}),
 	itemGenres: many(itemGenres),
 }));
@@ -50,7 +50,7 @@ export const genreRelations = relations(genre, ({one, many}) => ({
 export const publisherRelations = relations(publisher, ({one, many}) => ({
 	user: one(user, {
 		fields: [publisher.ownerUuid],
-		references: [user.uuid]
+		references: [user.id]
 	}),
 	itemPublishers: many(itemPublishers),
 }));

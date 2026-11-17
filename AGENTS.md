@@ -107,6 +107,12 @@ Execute os comandos na raiz do repositório.
 - Integre os aliases ao Tailwind para usar classes como `bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground` e `text-danger`. Use os mesmos aliases em ambos os temas. A troca de tema altera os valores no arquivo central.
 - É proibido definir ou referenciar cores diretamente fora do arquivo central de tema, inclusive em `src/components/ui/`. Isso inclui cores literais em CSS, estilos inline e SVG, valores arbitrários do Tailwind como `bg-[#123456]` e classes de paleta como `text-red-500`. Use sempre o alias semântico. Se faltar um alias, defina-o no arquivo central para os dois temas antes de usá-lo.
 
+## Autenticação
+
+- Use Better Auth com Google como único provedor de login. Mantenha desabilitados o login por senha e os demais provedores.
+- Use `BETTER_AUTH_URL` e `BETTER_AUTH_SECRET` para configurar o Better Auth e `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` para o OAuth do Google. Use `GOOGLE_API_KEY` somente em integrações com APIs do Google que precisem dela. Mantenha os segredos no servidor e fora do Git e dos logs.
+- Use `src/proxy.ts` para verificar a autenticação e redirecionar o acesso a rotas protegidas. Preserve o acesso à tela de login e ao callback do Google. Valide a sessão e as permissões no servidor antes de retornar dados protegidos ou executar mutações.
+
 ## Verificação
 
 - Rode `npm run check` após mudanças em código. Rode `npm run build` quando a alteração puder afetar a compilação, a configuração ou a renderização de produção.
