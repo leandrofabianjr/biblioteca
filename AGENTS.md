@@ -72,7 +72,10 @@ Execute os comandos na raiz do repositório.
 
 ## Componentes de UI
 
-- Crie os componentes de interface para reutilização. Mantenha os componentes compartilhados em `src/components/ui/` e reutilize os que já existirem antes de criar outro.
+- Use o shadcn/ui como padrão obrigatório e prioritário para componentes de interface. Antes de criar ou alterar um controle, consulte a documentação oficial em `https://ui.shadcn.com/docs/components` e identifique o componente ou a composição oficial que melhor atende ao requisito.
+- Adicione componentes do shadcn pelo CLI (`npx shadcn add <componente>`) e reutilize os existentes em `src/components/ui/`. Não recrie manualmente um componente que o shadcn já ofereça, incluindo suas composições recomendadas.
+- Prefira compor os primitives e subcomponentes oficiais do shadcn a criar wrappers próprios. Crie componentes em `src/components/ui/` somente quando o shadcn não cobrir a necessidade ou quando houver uma composição reutilizável específica da Biblioteca; esses componentes devem encapsular e preservar as convenções do shadcn.
+- Ao adaptar um componente instalado, preserve sua API, acessibilidade, variantes e aliases semânticos sempre que possível. Não substitua estilos ou interações oficiais por implementações próprias sem uma necessidade funcional comprovada.
 - Mantenha o estilo dos componentes e suas variantes em `src/components/ui/`. Nas features, componha esses componentes e use Tailwind diretamente apenas quando necessário para o layout ou espaçamento específico da tela.
 - Use props para configurar variantes, tamanhos e estados que fazem parte da interface do componente. Mantenha consultas, permissões e regras de negócio na feature ou nos módulos do servidor.
 - Quando um padrão visual se repetir, incorpore-o a um componente reutilizável para manter o comportamento e a aparência consistentes.
