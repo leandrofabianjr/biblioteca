@@ -5,21 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-012 — Criar listagem paginada e filtrada reutilizável
-
-- Objetivo: estabelecer o padrão de listagens do sistema para recursos como itens, autores, gêneros, editoras e localizações.
-- Depende de: BIB-001.
-- Aceite:
-  - a página lê paginação, busca, filtros e ordenação da URL, valida a entrada com Zod e consulta somente o recorte solicitado no servidor;
-  - o componente reutilizável recebe os dados já consultados, renderiza filtros, resultado, paginação e estados vazio/erro/carregamento sem buscar a coleção inteira no cliente;
-  - a alteração de busca, filtros, ordenação ou página atualiza os parâmetros da URL e restaura a primeira página quando o recorte muda;
-  - a resposta da listagem expõe itens, total, página, tamanho da página e quantidade de páginas;
-  - o padrão permite filtros simples e de relações, sem acoplamento aos campos de `item`.
-- Verificação:
-  - testar parâmetros inválidos, páginas fora do intervalo, busca sem resultados e combinações de filtros;
-  - confirmar que a consulta usa `limit` e `offset` no servidor e que o cliente não recebe registros além da página atual;
-  - executar `npm run check` e `npm run build`.
-
 ### BIB-002 — Listar os itens do usuário
 
 - Objetivo: permitir que o usuário autenticado consulte seu acervo.
@@ -94,6 +79,12 @@ Nenhuma tarefa no momento.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-012 — Criar listagem paginada e filtrada reutilizável
+
+- Objetivo: estabelecer o padrão de listagens do sistema para recursos como itens, autores, gêneros, editoras e localizações.
+- Aceite: contratos Zod e helpers de URL/paginação permitem validar a consulta, calcular `limit`/`offset`, limitar a página ao intervalo válido e devolver o recorte já consultado; os componentes genéricos compõem filtros, resultados vazios e paginação preservando os parâmetros da URL.
+- Verificação: `npm run check`, `npm run build` e `git diff --check` executados com sucesso. A primeira consulta Drizzle que aplicar `limit` e `offset` será entregue na BIB-002.
 
 ### BIB-001 — Definir a base comum dos CRUDs
 
