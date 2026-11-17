@@ -5,6 +5,22 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
+### BIB-013 — Criar seletor de relações com busca e chips
+
+- Objetivo: substituir os `RelationFilter` da listagem de itens por um controle reutilizável para selecionar múltiplas relações com clareza em telas pequenas e grandes.
+- Depende de: BIB-012.
+- Aceite:
+  - o componente compartilhado fica em `src/components/ui/` e recebe opções, valores selecionados, rótulos e callbacks por props, sem acoplamento a `item`;
+  - cada instância oferece busca textual para filtrar localmente as opções disponíveis, mantendo a seleção atual intacta;
+  - os valores escolhidos aparecem como chips em uma faixa com rolagem horizontal, sem quebrar ou ocultar controles em telas estreitas;
+  - cada chip possui uma ação acessível para remover somente aquela opção;
+  - o campo tem uma ação acessível para limpar todas as opções selecionadas;
+  - `item-list-screen.tsx` usa o novo componente para localização, autor, gênero e editora, preservando os filtros na URL ao aplicar a busca.
+- Verificação:
+  - testar busca com e sem resultados, seleção e remoção individual, limpeza total e múltiplas opções em tela estreita;
+  - confirmar que a navegação por teclado e os nomes acessíveis das ações funcionam;
+  - executar `npm run check` e `npm run build`.
+
 ### BIB-003 — Cadastrar itens e relacionamentos
 
 - Objetivo: permitir o cadastro de itens, autores, gêneros, editoras e localizações associados ao acervo do usuário.
