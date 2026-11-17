@@ -1,5 +1,7 @@
 import { ItemRouteModal } from "@/components/item-route-screen";
 
+export const instant = false;
+
 type EditItemModalPageProps = {
   params: Promise<{ itemUuid: string }>;
 };

@@ -1,6 +1,7 @@
 import { BookOpen, Pencil, Plus } from "lucide-react";
 
 import { RoutedDialog } from "@/components/routed-dialog";
+import { ItemForm } from "@/components/item-form";
 import {
   Empty,
   EmptyDescription,
@@ -8,6 +9,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { getItemFormData } from "@/lib/item-form-data";
+import { getSession } from "@/lib/session";
 
 type ItemRouteMode = "create" | "edit" | "view";
 
@@ -37,8 +40,16 @@ const routeDetails = {
   },
 } as const;
 
-function ItemRouteContent({ mode }: ItemRouteScreenProps) {
+async function ItemRouteContent({ itemUuid, mode }: ItemRouteScreenProps) {
   const { icon: Icon, unavailableDescription } = routeDetails[mode];
+
+  if (mode !== "view") {
+    const session = await getSession();
+    const data = session ? await getItemFormData(session.user.id, itemUuid) : null;
+    if (data) {
+      return <ItemForm itemUuid={itemUuid} {...data} />;
+    }
+  }
 
   return (
     <Empty className="min-h-48">
@@ -53,7 +64,7 @@ function ItemRouteContent({ mode }: ItemRouteScreenProps) {
   );
 }
 
-export function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) {
+export async function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) {
   const { description, title } = routeDetails[mode];
 
   return (
@@ -68,7 +79,7 @@ export function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) {
   );
 }
 
-export function ItemRouteModal({ itemUuid, mode }: ItemRouteScreenProps) {
+export async function ItemRouteModal({ itemUuid, mode }: ItemRouteScreenProps) {
   const { description, title } = routeDetails[mode];
 
   return (

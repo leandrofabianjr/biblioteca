@@ -1,5 +1,7 @@
 import { ItemRouteScreen } from "@/components/item-route-screen";
 
+export const instant = false;
+
 type EditItemPageProps = {
   params: Promise<{ itemUuid: string }>;
 };

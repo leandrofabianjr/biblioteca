@@ -1,4 +1,5 @@
 import { BookOpen, Pencil } from "lucide-react";
+import Link from "next/link";
 
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
@@ -59,9 +60,9 @@ export function ItemListCard({ item }: ItemListCardProps) {
               </div>
               <Button
                 aria-label={`Editar ${item.description}`}
-                disabled
+                render={<Link href={`/itens/${item.uuid}/editar`} />}
                 size="icon"
-                title="Edição disponível em breve"
+                title={`Editar ${item.description}`}
                 variant="outline"
               >
                 <Pencil aria-hidden="true" />

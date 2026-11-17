@@ -5,18 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-003 — Cadastrar e editar itens e relacionamentos
-
-- Objetivo: permitir o cadastro e a edição de itens e seus relacionamentos no acervo do usuário, a partir da listagem ou por URL direta.
-- Depende de: BIB-001, BIB-002 e BIB-014.
-- Aceite:
-  - a ação de cadastrar na listagem abre `/itens/novo` no diálogo roteado, sem descartar a busca, os filtros ou a paginação em uso; abrir essa URL diretamente mostra a página completa de cadastro;
-  - a ação de editar um item da listagem abre `/itens/[uuid]/editar` no diálogo roteado; abrir essa URL diretamente mostra a página completa de edição e só permite consultar ou alterar itens do proprietário autenticado;
-  - o formulário valida descrição, ano e relações; permite múltiplos autores, gêneros e editoras, respeitando os dados disponíveis do proprietário autenticado;
-  - a criação e a edição persistem o item e seus vínculos de forma atômica, não permitem relacionar registros de outro usuário e atualizam a listagem após o sucesso;
-  - cancelar ou fechar não cria nem altera registros e retorna à listagem preservando seu estado; erros de validação e de persistência permanecem compreensíveis no formulário.
-- Verificação: testar cadastros e edições válidos e inválidos, com múltiplas relações e com dados de usuários diferentes, em uma base isolada; testar abertura pelo diálogo e diretamente pelas URLs de cadastro e edição.
-
 ### BIB-004 — Criar cadastros relacionados durante o item
 
 - Objetivo: evitar que o usuário abandone o cadastro de item ao encontrar um autor, gênero, editora ou localização inexistente.
@@ -120,3 +108,15 @@ Nenhuma tarefa no momento.
   - o invólucro é um componente reutilizável baseado no `Dialog` do shadcn, com título, descrição, foco e fechamento acessíveis, separado do conteúdo de cada recurso para evitar duplicação entre a página completa e o diálogo.
 - Verificação: testar navegação interna, acesso direto, atualização, compartilhamento da URL, Voltar/Avançar e cada forma de fechamento; executar `npm run check` e `npm run build`.
 - Verificação parcial: `npm run check`, `npm run build` e `git diff --check` passaram; o `proxy` redirecionou acessos anônimos a `/itens/novo` e `/itens/teste/editar` para `/login`. A validação interativa autenticada permanece pendente.
+
+### BIB-003 — Cadastrar e editar itens e relacionamentos
+
+- Objetivo: permitir o cadastro e a edição de itens e seus relacionamentos no acervo do usuário, a partir da listagem ou por URL direta.
+- Depende de: BIB-001, BIB-002 e BIB-014.
+- Aceite:
+  - a ação de cadastrar na listagem abre `/itens/novo` no diálogo roteado, sem descartar a busca, os filtros ou a paginação em uso; abrir essa URL diretamente mostra a página completa de cadastro;
+  - a ação de editar um item da listagem abre `/itens/[uuid]/editar` no diálogo roteado; abrir essa URL diretamente mostra a página completa de edição e só permite consultar ou alterar itens do proprietário autenticado;
+  - o formulário valida descrição, ano e relações; permite múltiplos autores, gêneros e editoras, respeitando os dados disponíveis do proprietário autenticado;
+  - a criação e a edição persistem o item e seus vínculos de forma atômica, não permitem relacionar registros de outro usuário e atualizam a listagem após o sucesso;
+  - cancelar ou fechar não cria nem altera registros e retorna à listagem preservando seu estado; erros de validação e de persistência permanecem compreensíveis no formulário.
+- Verificação: testar cadastros e edições válidos e inválidos, com múltiplas relações e com dados de usuários diferentes, em uma base isolada; testar abertura pelo diálogo e diretamente pelas URLs de cadastro e edição.

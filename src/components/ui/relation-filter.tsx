@@ -24,6 +24,7 @@ type RelationFilterProps = {
   label: string;
   name: string;
   options: RelationOption[];
+  onSelectedIdsChange?: (selectedIds: string[]) => void;
   placeholder?: string;
   selectedIds: string[];
 };
@@ -40,6 +41,7 @@ function RelationFilterContent({
   label,
   name,
   options,
+  onSelectedIdsChange,
   placeholder = "Buscar opções",
   selectedIds: initialSelectedIds,
 }: RelationFilterProps) {
@@ -54,7 +56,10 @@ function RelationFilterContent({
         itemToStringValue={(option) => option.label}
         items={options}
         multiple
-        onValueChange={setValue}
+        onValueChange={(nextValue) => {
+          setValue(nextValue);
+          onSelectedIdsChange?.(nextValue.map((option) => option.id));
+        }}
         value={value}
       >
         <ComboboxChips>
