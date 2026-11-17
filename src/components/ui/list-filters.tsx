@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   Accordion,
@@ -27,16 +28,88 @@ export function ListFilters({
   searchDefaultValue = "",
   searchPlaceholder = "Buscar",
 }: ListFiltersProps) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  function applyFilters() {
+    const form = formRef.current;
+
+    if (!form) {
+      return;
+    }
+
+    const params = new URLSearchParams();
+
+    for (const [key, value] of new FormData(form).entries()) {
+      if (typeof value === "string" && value.trim()) {
+        params.append(key, value);
+      }
+    }
+
+    const query = params.toString();
+    const href = query ? `${pathname}?${query}` : pathname;
+
+    startTransition(() => {
+      router.replace(href, { scroll: false });
+    });
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    applyFilters();
+  }
+
+  function handleSearchChange() {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    searchTimeoutRef.current = setTimeout(applyFilters, 500);
+  }
+
+  function clearFilters() {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    startTransition(() => {
+      router.replace(pathname, { scroll: false });
+    });
+  }
+
+  const formKey = `${searchDefaultValue}:${appliedFilters.join("|")}`;
+
   return (
-    <form action={pathname} className="space-y-3">
+    <form key={formKey} className="space-y-3" onSubmit={handleSubmit} ref={formRef}>
       <div className="flex items-center gap-2">
         <SearchInput
           className="flex-1"
           defaultValue={searchDefaultValue}
           name="search"
+          onChange={handleSearchChange}
           placeholder={searchPlaceholder}
         />
-        <Button type="submit">Aplicar</Button>
+        <Button disabled={isPending} type="submit">
+          Aplicar
+        </Button>
+        <Button disabled={isPending} onClick={clearFilters} type="button" variant="outline">
+          Limpar filtros
+        </Button>
       </div>
       <Accordion className="border-0 bg-card">
         <AccordionItem value="advanced-filters">
