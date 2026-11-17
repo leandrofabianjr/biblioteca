@@ -27,6 +27,7 @@ export const auth = betterAuth({
     google: {
       clientId: requiredEnvironment("GOOGLE_CLIENT_ID"),
       clientSecret: requiredEnvironment("GOOGLE_CLIENT_SECRET"),
+      prompt: "select_account",
     },
   },
   account: {
