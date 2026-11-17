@@ -14,11 +14,37 @@ type ItemListScreenProps = {
   searchParams: ListSearchParams;
 };
 
+function selectedLabels(
+  options: { id: string; label: string }[],
+  selectedIds: string[],
+): string[] {
+  return options
+    .filter((option) => selectedIds.includes(option.id))
+    .map((option) => option.label);
+}
+
 export async function ItemListScreen({
   ownerUuid,
   searchParams,
 }: ItemListScreenProps) {
   const { filters, query, result } = await getItemList(ownerUuid, searchParams);
+  const appliedFilters = [
+    query.yearFrom === undefined ? undefined : `A partir de ${query.yearFrom}`,
+    query.yearTo === undefined ? undefined : `Até ${query.yearTo}`,
+    query.sort === "updatedAtDesc"
+      ? undefined
+      : query.sort === "descriptionAsc"
+        ? "Descrição (A–Z)"
+        : "Ano mais recente",
+    ...selectedLabels(filters.locations, query.locationIds).map(
+      (label) => `Local: ${label}`,
+    ),
+    ...selectedLabels(filters.authors, query.authorIds).map((label) => `Autor: ${label}`),
+    ...selectedLabels(filters.genres, query.genreIds).map((label) => `Gênero: ${label}`),
+    ...selectedLabels(filters.publishers, query.publisherIds).map(
+      (label) => `Editora: ${label}`,
+    ),
+  ].filter((filter): filter is string => filter !== undefined);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 sm:p-6">
@@ -27,12 +53,12 @@ export async function ItemListScreen({
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Itens</h1>
       </header>
       <ListFilters
+        appliedFilters={appliedFilters}
         pathname="/itens"
         searchDefaultValue={query.search}
         searchPlaceholder="Buscar por descrição"
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Field>
+        <Field>
             <FieldLabel htmlFor="yearFrom">Ano inicial</FieldLabel>
             <Input
               defaultValue={query.yearFrom}
@@ -42,8 +68,8 @@ export async function ItemListScreen({
               name="yearFrom"
               type="number"
             />
-          </Field>
-          <Field>
+        </Field>
+        <Field>
             <FieldLabel htmlFor="yearTo">Ano final</FieldLabel>
             <Input
               defaultValue={query.yearTo}
@@ -53,44 +79,43 @@ export async function ItemListScreen({
               name="yearTo"
               type="number"
             />
-          </Field>
-          <Field>
+        </Field>
+        <Field>
             <FieldLabel htmlFor="sort">Ordenação</FieldLabel>
             <NativeSelect defaultValue={query.sort} id="sort" name="sort">
               <NativeSelectOption value={itemSortValues[0]}>Atualização mais recente</NativeSelectOption>
               <NativeSelectOption value={itemSortValues[1]}>Descrição (A–Z)</NativeSelectOption>
               <NativeSelectOption value={itemSortValues[2]}>Ano mais recente</NativeSelectOption>
             </NativeSelect>
-          </Field>
-          <RelationFilter
+        </Field>
+        <RelationFilter
             id="location"
             label="Localizações"
             name="location"
             options={filters.locations}
             selectedIds={query.locationIds}
-          />
-          <RelationFilter
+        />
+        <RelationFilter
             id="author"
             label="Autores"
             name="author"
             options={filters.authors}
             selectedIds={query.authorIds}
-          />
-          <RelationFilter
+        />
+        <RelationFilter
             id="genre"
             label="Gêneros"
             name="genre"
             options={filters.genres}
             selectedIds={query.genreIds}
-          />
-          <RelationFilter
+        />
+        <RelationFilter
             id="publisher"
             label="Editoras"
             name="publisher"
             options={filters.publishers}
             selectedIds={query.publisherIds}
-          />
-        </div>
+        />
       </ListFilters>
       <PaginatedList
         emptyDescription="Altere os filtros ou cadastre o primeiro item do acervo."
