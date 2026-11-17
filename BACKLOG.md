@@ -5,13 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-001 — Definir a base comum dos CRUDs
-
-- Objetivo: estabelecer os contratos e componentes necessários para os fluxos de dados da Biblioteca.
-- Depende de: nenhuma.
-- Aceite: DTOs Zod, padrões de listagem, formulário, busca, seleção de relações e estados de interface estão definidos para reutilização.
-- Verificação: executar `npm run check` e revisar os componentes e DTOs criados.
-
 ### BIB-002 — Listar os itens do usuário
 
 - Objetivo: permitir que o usuário autenticado consulte seu acervo.
@@ -77,6 +70,12 @@ Nenhuma tarefa no momento.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-001 — Definir a base comum dos CRUDs
+
+- Objetivo: estabelecer os contratos e componentes necessários para os fluxos de dados da Biblioteca.
+- Aceite: DTOs Zod, padrões de listagem, formulário, busca, seleção de relações e estados de interface estão definidos para reutilização.
+- Verificação: `npm run check`, `npm run build` e `git diff --check` executados com sucesso.
 
 ### BIB-010 — Preparar a fundação visual e a navegação autenticada
 
