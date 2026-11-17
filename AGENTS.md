@@ -76,6 +76,8 @@ Execute os comandos na raiz do repositório.
 - Mantenha o estilo dos componentes e suas variantes em `src/components/ui/`. Nas features, componha esses componentes e use Tailwind diretamente apenas quando necessário para o layout ou espaçamento específico da tela.
 - Use props para configurar variantes, tamanhos e estados que fazem parte da interface do componente. Mantenha consultas, permissões e regras de negócio na feature ou nos módulos do servidor.
 - Quando um padrão visual se repetir, incorpore-o a um componente reutilizável para manter o comportamento e a aparência consistentes.
+- Os arquivos de rota em `src/app/` não devem conter HTML nem classes de estilo para montar telas. Crie ou componha um componente reutilizável de UI em `src/components/ui/` ou um componente de feature em `src/components/`.
+- Use o espaço para priorizar conteúdo e ações. Mantenha o mínimo de informação decorativa possível; não use sombras, traçados, bordas ou cores sem função clara. Em cards e agrupamentos, prefira a diferença entre os tons semânticos de `background` e `surface` a bordas.
 
 ## Formulários e DTOs
 
@@ -105,7 +107,7 @@ Execute os comandos na raiz do repositório.
 - Defina uma paleta para o tema claro e outra para o tema escuro em um único arquivo global de tema. Os dois temas devem expor os mesmos aliases semânticos, com os valores definidos por tema.
 - Use aliases como `background`, `surface`, `foreground`, `muted`, `border`, `primary`, `secondary`, `success`, `warning`, `danger` e `focus`. Defina aliases de primeiro plano para superfícies de destaque quando precisar garantir o contraste do conteúdo.
 - Integre os aliases ao Tailwind para usar classes como `bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground` e `text-danger`. Use os mesmos aliases em ambos os temas. A troca de tema altera os valores no arquivo central.
-- É proibido definir ou referenciar cores diretamente fora do arquivo central de tema, inclusive em `src/components/ui/`. Isso inclui cores literais em CSS, estilos inline e SVG, valores arbitrários do Tailwind como `bg-[#123456]` e classes de paleta como `text-red-500`. Use sempre o alias semântico. Se faltar um alias, defina-o no arquivo central para os dois temas antes de usá-lo.
+- É estritamente proibido definir ou referenciar cores diretamente fora do arquivo central de tema, inclusive em componentes de UI e features. Isso inclui cores literais em CSS, estilos inline e SVG, valores arbitrários do Tailwind como `bg-[#123456]` e classes de paleta como `text-red-500`. Use sempre um alias semântico; se faltar um, defina-o em `src/app/globals.css` para os dois temas antes de usá-lo.
 
 ## Autenticação
 
