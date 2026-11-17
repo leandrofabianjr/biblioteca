@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { ListFilters } from "@/components/ui/list-filters";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PaginatedList } from "@/components/ui/paginated-list";
+import { RelationFilter } from "@/components/ui/relation-filter";
 import { ItemListCard } from "@/components/item-list-card";
 import type { ListSearchParams } from "@/dto/common";
 import { itemSortValues } from "@/dto/item-list";
@@ -12,33 +13,6 @@ type ItemListScreenProps = {
   ownerUuid: string;
   searchParams: ListSearchParams;
 };
-
-type RelationFilterProps = {
-  label: string;
-  name: string;
-  options: { id: string; label: string }[];
-  selectedIds: string[];
-};
-
-function RelationFilter({
-  label,
-  name,
-  options,
-  selectedIds,
-}: RelationFilterProps) {
-  return (
-    <Field>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <NativeSelect defaultValue={selectedIds} id={name} multiple name={name}>
-        {options.map((option) => (
-          <NativeSelectOption key={option.id} value={option.id}>
-            {option.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </Field>
-  );
-}
 
 export async function ItemListScreen({
   ownerUuid,
@@ -89,24 +63,28 @@ export async function ItemListScreen({
             </NativeSelect>
           </Field>
           <RelationFilter
+            id="location"
             label="Localizações"
             name="location"
             options={filters.locations}
             selectedIds={query.locationIds}
           />
           <RelationFilter
+            id="author"
             label="Autores"
             name="author"
             options={filters.authors}
             selectedIds={query.authorIds}
           />
           <RelationFilter
+            id="genre"
             label="Gêneros"
             name="genre"
             options={filters.genres}
             selectedIds={query.genreIds}
           />
           <RelationFilter
+            id="publisher"
             label="Editoras"
             name="publisher"
             options={filters.publishers}
