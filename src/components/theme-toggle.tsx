@@ -1,52 +1,32 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 
-import { IconButton } from "@/components/ui/icon-button";
-import { setTheme } from "@/components/theme-provider";
-
-type Theme = "dark" | "light";
+import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-  const [theme, setCurrentTheme] = useState<Theme>(() =>
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light",
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setCurrentTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
-    });
-
-    observer.observe(document.documentElement, {
-      attributeFilter: ["class"],
-      attributes: true,
-    });
-
-    return () => observer.disconnect();
-  }, []);
+  const { resolvedTheme, setTheme } = useTheme();
 
   function toggleTheme() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    setCurrentTheme(nextTheme);
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   return (
-    <IconButton
+    <Button
       aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
       onClick={toggleTheme}
+      size="icon"
       title={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+      variant="outline"
     >
       {isDark ? (
         <Sun aria-hidden="true" className="size-4" />
       ) : (
         <Moon aria-hidden="true" className="size-4" />
       )}
-    </IconButton>
+    </Button>
   );
 }

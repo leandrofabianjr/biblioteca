@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 
 type LoadingStateProps = {
   label?: string;
@@ -6,8 +6,8 @@ type LoadingStateProps = {
 
 export function LoadingState({ label = "Carregando..." }: LoadingStateProps) {
   return (
-    <div aria-live="polite" className="flex items-center gap-2 text-sm text-muted">
-      <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+    <div aria-live="polite" className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Spinner aria-hidden="true" />
       {label}
     </div>
   );

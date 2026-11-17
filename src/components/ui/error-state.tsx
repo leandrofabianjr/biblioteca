@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
 type ErrorStateProps = {
   action?: ReactNode;
   description: string;
@@ -12,10 +14,10 @@ export function ErrorState({
   title = "Não foi possível carregar os dados",
 }: ErrorStateProps) {
   return (
-    <section className="rounded-lg bg-surface p-6">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-2 text-danger">{description}</p>
-      {action ? <div className="mt-6">{action}</div> : null}
-    </section>
+    <Alert variant="destructive">
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>{description}</AlertDescription>
+      {action ? <div className="mt-3">{action}</div> : null}
+    </Alert>
   );
 }

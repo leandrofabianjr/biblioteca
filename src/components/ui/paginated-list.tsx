@@ -4,7 +4,14 @@ import type { ListSearchParams } from "@/dto/common";
 import type { PaginatedResult } from "@/lib/list-query";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { Pagination } from "@/components/ui/pagination";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { createListHref } from "@/lib/list-query";
 
 type PaginatedListProps<T> = {
   emptyDescription: string;
@@ -36,12 +43,33 @@ export function PaginatedList<T>({
           <div key={getItemKey(item)}>{renderItem(item)}</div>
         ))}
       </div>
-      <Pagination
-        page={pagination.page}
-        pathname={pathname}
-        searchParams={searchParams}
-        totalPages={pagination.totalPages}
-      />
+      {pagination.totalPages > 1 ? (
+        <Pagination className="justify-between">
+          <PaginationContent>
+            {pagination.page > 1 ? (
+              <PaginationItem>
+                <PaginationPrevious
+                  href={createListHref(pathname, searchParams, pagination.page - 1)}
+                  text="Anterior"
+                />
+              </PaginationItem>
+            ) : null}
+          </PaginationContent>
+          <p className="text-xs/relaxed text-muted-foreground">
+            Página {pagination.page} de {pagination.totalPages}
+          </p>
+          <PaginationContent>
+            {pagination.page < pagination.totalPages ? (
+              <PaginationItem>
+                <PaginationNext
+                  href={createListHref(pathname, searchParams, pagination.page + 1)}
+                  text="Próxima"
+                />
+              </PaginationItem>
+            ) : null}
+          </PaginationContent>
+        </Pagination>
+      ) : null}
     </div>
   );
 }

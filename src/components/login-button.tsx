@@ -1,9 +1,10 @@
 "use client";
 
-import { LogIn, LoaderCircle } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginButton() {
@@ -29,13 +30,13 @@ export function LoginButton() {
     <div className="flex w-full flex-col gap-3">
       <Button disabled={isLoading} onClick={signInWithGoogle}>
         {isLoading ? (
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          <Spinner aria-hidden="true" />
         ) : (
           <LogIn aria-hidden="true" className="size-4" />
         )}
-        <span className="ml-2">Continuar com Google</span>
+        <span>Continuar com Google</span>
       </Button>
-      {error ? <p className="text-center text-sm text-danger">{error}</p> : null}
+      {error ? <p className="text-center text-sm text-destructive">{error}</p> : null}
     </div>
   );
 }

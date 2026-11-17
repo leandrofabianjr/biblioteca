@@ -1,5 +1,13 @@
 import type { ReactNode } from "react";
 
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+
 type EmptyStateProps = {
   action?: ReactNode;
   description: string;
@@ -8,10 +16,12 @@ type EmptyStateProps = {
 
 export function EmptyState({ action, description, title }: EmptyStateProps) {
   return (
-    <section className="rounded-lg bg-surface p-6">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-2 text-muted">{description}</p>
-      {action ? <div className="mt-6">{action}</div> : null}
-    </section>
+    <Empty className="border-0 bg-card">
+      <EmptyHeader>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+      {action ? <EmptyContent>{action}</EmptyContent> : null}
+    </Empty>
   );
 }

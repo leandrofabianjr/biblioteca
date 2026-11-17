@@ -1,10 +1,11 @@
 "use client";
 
-import { LoaderCircle, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 export function LogoutButton() {
@@ -32,13 +33,13 @@ export function LogoutButton() {
     <div className="flex flex-col gap-2">
       <Button disabled={isLoading} onClick={signOut} variant="secondary">
         {isLoading ? (
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          <Spinner aria-hidden="true" />
         ) : (
           <LogOut aria-hidden="true" className="size-4" />
         )}
-        <span className="ml-2">Sair</span>
+        <span>Sair</span>
       </Button>
-      {error ? <p className="text-right text-sm text-danger">{error}</p> : null}
+      {error ? <p className="text-right text-sm text-destructive">{error}</p> : null}
     </div>
   );
 }

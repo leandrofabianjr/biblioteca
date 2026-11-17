@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 
 type AuthenticatedNavigationProps = {
   userName: string;
@@ -14,27 +15,29 @@ export function AuthenticatedNavigation({
   return (
     <nav
       aria-label="Navegação autenticada"
-      className="flex min-h-16 items-center gap-2 bg-surface px-4 sm:px-6"
+      className="flex min-h-12 items-center gap-2 bg-card px-4 sm:px-6"
     >
       <div className="flex flex-1 items-center gap-2">
-        <Link
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          href="/itens"
+        <Button
+          nativeButton={false}
+          render={<Link href="/itens" />}
+          variant="ghost"
         >
-          <BookOpen aria-hidden="true" className="size-4" />
+          <BookOpen aria-hidden="true" data-icon="inline-start" />
           Itens
-        </Link>
+        </Button>
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        <Link
+        <Button
           aria-label={`Abrir perfil de ${userName}`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md bg-secondary px-3 text-sm font-medium text-secondary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          href="/usuario"
+          nativeButton={false}
+          render={<Link href="/usuario" />}
+          variant="secondary"
         >
-          <UserRound aria-hidden="true" className="size-4" />
+          <UserRound aria-hidden="true" data-icon="inline-start" />
           <span className="hidden sm:inline">Perfil</span>
-        </Link>
+        </Button>
         <LogoutButton />
       </div>
     </nav>

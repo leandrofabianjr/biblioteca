@@ -1,5 +1,6 @@
 import { BookOpen } from "lucide-react";
 
+import { Card, CardContent } from "@/components/ui/card";
 import type { ItemListEntry } from "@/dto/item-list";
 
 type ItemListCardProps = {
@@ -18,7 +19,7 @@ function ItemListCardSection({ label, values }: ItemListCardSectionProps) {
 
   return (
     <div>
-      <dt className="text-muted">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="mt-1">{values.join(", ")}</dd>
     </div>
   );
@@ -26,12 +27,13 @@ function ItemListCardSection({ label, values }: ItemListCardSectionProps) {
 
 export function ItemListCard({ item }: ItemListCardProps) {
   return (
-    <article className="rounded-lg bg-surface p-5">
+    <Card>
+      <CardContent>
       <div className="flex items-start gap-3">
         <BookOpen aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">{item.description}</h2>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-muted-foreground">
             {item.year}
             {item.location ? ` · ${item.location}` : ""}
           </p>
@@ -42,6 +44,7 @@ export function ItemListCard({ item }: ItemListCardProps) {
         <ItemListCardSection label="Gêneros" values={item.genres} />
         <ItemListCardSection label="Editoras" values={item.publishers} />
       </dl>
-    </article>
+      </CardContent>
+    </Card>
   );
 }
