@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ListFilters } from "@/components/ui/list-filters";
@@ -48,9 +52,15 @@ export async function ItemListScreen({
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 sm:p-6">
-      <header>
-        <p className="text-sm font-medium text-muted-foreground">Acervo</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Itens</h1>
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Acervo</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Itens</h1>
+        </div>
+        <Button render={<Link href="/itens/novo" />}>
+          <Plus aria-hidden="true" />
+          Cadastrar item
+        </Button>
       </header>
       <ListFilters
         appliedFilters={appliedFilters}

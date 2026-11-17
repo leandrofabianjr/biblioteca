@@ -2,14 +2,20 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
 
-const protectedRoutes = new Set(["/itens", "/usuario"]);
+const protectedRoutes = ["/itens", "/usuario"];
 const guestRoutes = new Set(["/", "/login"]);
+
+function matchesProtectedRoute(pathname: string) {
+  return protectedRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const session = await auth.api.getSession({ headers: request.headers });
 
-  if (protectedRoutes.has(pathname) && !session) {
+  if (matchesProtectedRoute(pathname) && !session) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -25,5 +31,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/itens", "/usuario"],
+  matcher: ["/", "/login", "/itens/:path*", "/usuario/:path*"],
 };

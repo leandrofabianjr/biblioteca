@@ -5,18 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-014 — Estabelecer o padrão reutilizável de diálogos roteados
-
-- Objetivo: estabelecer para os CRUDs autenticados um padrão de diálogo guiado pela URL, reutilizável para criação, visualização e edição de recursos.
-- Depende de: nenhuma.
-- Aceite:
-  - a navegação interna de uma listagem para uma rota de recurso abre seu conteúdo no slot paralelo `@modal`, por meio de uma rota de interceptação, mantendo a listagem e seus filtros visíveis ao fundo;
-  - o endereço canônico é atualizado para cada ação, como `/itens/novo`, `/itens/[uuid]` e `/itens/[uuid]/editar`; acesso direto, compartilhamento ou atualização dessas URLs renderiza a página completa correspondente, sem diálogo;
-  - a estrutura inclui o fallback do slot (`default.tsx`) e a rota de limpeza necessária para que o diálogo não permaneça aberto ao navegar para outra tela;
-  - fechar o diálogo por botão, Escape, clique fora ou Voltar retorna à listagem anterior e preserva seus parâmetros de busca, filtros e paginação; Avançar reabre o diálogo quando aplicável;
-  - o invólucro é um componente reutilizável baseado no `Dialog` do shadcn, com título, descrição, foco e fechamento acessíveis, separado do conteúdo de cada recurso para evitar duplicação entre a página completa e o diálogo.
-- Verificação: testar navegação interna, acesso direto, atualização, compartilhamento da URL, Voltar/Avançar e cada forma de fechamento; executar `npm run check` e `npm run build`.
-
 ### BIB-003 — Cadastrar itens e relacionamentos
 
 - Objetivo: permitir o cadastro de itens e seus relacionamentos no acervo do usuário, a partir da listagem ou por URL direta.
@@ -118,3 +106,16 @@ Nenhuma tarefa no momento.
   - testar busca, cada filtro isolado e combinações de filtros com dados de usuários diferentes;
   - testar paginação, mudança de ordenação e retorno para a primeira página após alterar filtros;
   - confirmar consultas parametrizadas e executar `npm run check`.
+
+### BIB-014 — Estabelecer o padrão reutilizável de diálogos roteados
+
+- Objetivo: estabelecer para os CRUDs autenticados um padrão de diálogo guiado pela URL, reutilizável para criação, visualização e edição de recursos.
+- Depende de: nenhuma.
+- Aceite:
+  - a navegação interna de uma listagem para uma rota de recurso abre seu conteúdo no slot paralelo `@modal`, por meio de uma rota de interceptação, mantendo a listagem e seus filtros visíveis ao fundo;
+  - o endereço canônico é atualizado para cada ação, como `/itens/novo`, `/itens/[uuid]` e `/itens/[uuid]/editar`; acesso direto, compartilhamento ou atualização dessas URLs renderiza a página completa correspondente, sem diálogo;
+  - a estrutura inclui o fallback do slot (`default.tsx`) e a rota de limpeza necessária para que o diálogo não permaneça aberto ao navegar para outra tela;
+  - fechar o diálogo por botão, Escape, clique fora ou Voltar retorna à listagem anterior e preserva seus parâmetros de busca, filtros e paginação; Avançar reabre o diálogo quando aplicável;
+  - o invólucro é um componente reutilizável baseado no `Dialog` do shadcn, com título, descrição, foco e fechamento acessíveis, separado do conteúdo de cada recurso para evitar duplicação entre a página completa e o diálogo.
+- Verificação: testar navegação interna, acesso direto, atualização, compartilhamento da URL, Voltar/Avançar e cada forma de fechamento; executar `npm run check` e `npm run build`.
+- Verificação parcial: `npm run check`, `npm run build` e `git diff --check` passaram; o `proxy` redirecionou acessos anônimos a `/itens/novo` e `/itens/teste/editar` para `/login`. A validação interativa autenticada permanece pendente.
