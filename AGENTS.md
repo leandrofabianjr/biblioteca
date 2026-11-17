@@ -115,6 +115,13 @@ Execute os comandos na raiz do repositório.
 - Use `BETTER_AUTH_URL` e `BETTER_AUTH_SECRET` para configurar o Better Auth e `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` para o OAuth do Google. Use `GOOGLE_API_KEY` somente em integrações com APIs do Google que precisem dela. Mantenha os segredos no servidor e fora do Git e dos logs.
 - Use `src/proxy.ts` para verificar a autenticação e redirecionar o acesso a rotas protegidas. Preserve o acesso à tela de login e ao callback do Google. Valide a sessão e as permissões no servidor antes de retornar dados protegidos ou executar mutações.
 
+## Backlog
+
+- Use `BACKLOG.md` para acompanhar as tarefas da Biblioteca. Preserve o ID de cada tarefa ao alterar seu estado.
+- Ao receber um ID, leia o objetivo, as dependências e os critérios de aceite. Atualize a tarefa para `Em andamento` ao iniciar.
+- Ao finalizar, registre as verificações executadas e marque como `Concluídas` se os critérios de aceite forem atendidos. Quando uma dependência impedir a conclusão, marque como `Bloqueadas` e descreva o que falta.
+- Registre descobertas fora do escopo como tarefas separadas quando forem necessárias para continuar o projeto.
+
 ## Verificação
 
 - Rode `npm run check` após mudanças em código. Rode `npm run build` quando a alteração puder afetar a compilação, a configuração ou a renderização de produção.

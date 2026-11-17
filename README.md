@@ -2,6 +2,8 @@
 
 Aplicação para gestão de biblioteca, construída com Next.js, TypeScript, Tailwind CSS, Drizzle ORM e PostgreSQL.
 
+O backlog inicial de implementação está em [BACKLOG.md](BACKLOG.md).
+
 ## Desenvolvimento
 
 ```bash
