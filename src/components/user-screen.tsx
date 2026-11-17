@@ -1,7 +1,5 @@
 import { BookOpen } from "lucide-react";
 
-import { LogoutButton } from "@/components/logout-button";
-
 type UserScreenProps = {
   user: {
     email: string;
@@ -29,7 +27,6 @@ export function UserScreen({ user }: UserScreenProps) {
             <dd className="mt-1 break-all font-mono text-xs">{user.id}</dd>
           </div>
         </dl>
-        <LogoutButton />
       </section>
     </main>
   );

@@ -29,7 +29,7 @@ export function LogoutButton() {
   }
 
   return (
-    <div className="mt-8 flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <Button disabled={isLoading} onClick={signOut} variant="secondary">
         {isLoading ? (
           <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
@@ -38,7 +38,7 @@ export function LogoutButton() {
         )}
         <span className="ml-2">Sair</span>
       </Button>
-      {error ? <p className="text-sm text-danger">{error}</p> : null}
+      {error ? <p className="text-right text-sm text-danger">{error}</p> : null}
     </div>
   );
 }
