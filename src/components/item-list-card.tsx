@@ -1,6 +1,11 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, Pencil } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+} from "@/components/ui/card";
 import type { ItemListEntry } from "@/dto/item-list";
 
 type ItemListCardProps = {
@@ -26,24 +31,52 @@ function ItemListCardSection({ label, values }: ItemListCardSectionProps) {
 }
 
 export function ItemListCard({ item }: ItemListCardProps) {
+  const updatedAt = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "medium",
+  }).format(new Date(item.updatedAt));
+
   return (
-    <Card>
+    <Card size="sm">
       <CardContent>
-      <div className="flex items-start gap-3">
-        <BookOpen aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{item.description}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {item.year}
-            {item.location ? ` · ${item.location}` : ""}
-          </p>
+        <div className="flex gap-3">
+          <div className="w-20 shrink-0 sm:w-24">
+            <AspectRatio
+              className="flex items-center justify-center rounded-md bg-muted text-muted-foreground"
+              ratio={2 / 3}
+            >
+              <BookOpen aria-hidden="true" className="size-6" />
+              <span className="sr-only">Capa indisponível</span>
+            </AspectRatio>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-medium">{item.description}</h2>
+                <p className="mt-1 text-xs/relaxed text-muted-foreground">
+                  {item.year}
+                  {item.location ? ` · ${item.location}` : " · Sem localização"}
+                </p>
+              </div>
+              <Button
+                aria-label={`Editar ${item.description}`}
+                disabled
+                size="icon"
+                title="Edição disponível em breve"
+                variant="outline"
+              >
+                <Pencil aria-hidden="true" />
+              </Button>
+            </div>
+            <dl className="grid gap-2 text-xs/relaxed sm:grid-cols-2">
+              <ItemListCardSection label="Autores" values={item.authors} />
+              <ItemListCardSection label="Gêneros" values={item.genres} />
+              <ItemListCardSection label="Editoras" values={item.publishers} />
+            </dl>
+            <p className="text-xs/relaxed text-muted-foreground">
+              Atualizado em {updatedAt}
+            </p>
+          </div>
         </div>
-      </div>
-      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
-        <ItemListCardSection label="Autores" values={item.authors} />
-        <ItemListCardSection label="Gêneros" values={item.genres} />
-        <ItemListCardSection label="Editoras" values={item.publishers} />
-      </dl>
       </CardContent>
     </Card>
   );

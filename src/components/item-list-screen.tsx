@@ -121,6 +121,7 @@ export async function ItemListScreen({
         emptyDescription="Altere os filtros ou cadastre o primeiro item do acervo."
         emptyTitle="Nenhum item encontrado"
         getItemKey={(entry) => entry.uuid}
+        itemsClassName="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         pagination={result}
         pathname="/itens"
         renderItem={(entry) => <ItemListCard item={entry} />}
