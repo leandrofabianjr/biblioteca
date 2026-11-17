@@ -5,22 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-002 — Listar os itens do usuário
-
-- Objetivo: permitir que o usuário autenticado consulte seu acervo.
-- Depende de: BIB-012.
-- Aceite:
-  - usa a listagem paginada e filtrada do sistema, com consulta e paginação no servidor;
-  - mostra somente itens cujo `ownerUuid` corresponde ao usuário autenticado, com descrição, ano, localização, autores, gêneros e editoras;
-  - permite busca por descrição, filtro de ano (inicial e final), localização, autor, gênero e editora, além de ordenação por descrição, ano e atualização;
-  - suporta múltiplos filtros de relações quando a regra de interface exigir;
-  - inclui estados vazio, carregamento e erro, preservando filtros e página na URL;
-  - evita N+1 ao carregar as relações exibidas na página atual.
-- Verificação:
-  - testar busca, cada filtro isolado e combinações de filtros com dados de usuários diferentes;
-  - testar paginação, mudança de ordenação e retorno para a primeira página após alterar filtros;
-  - confirmar consultas parametrizadas e executar `npm run check`.
-
 ### BIB-003 — Cadastrar itens e relacionamentos
 
 - Objetivo: permitir o cadastro de itens, autores, gêneros, editoras e localizações associados ao acervo do usuário.
@@ -72,7 +56,22 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## Em andamento
 
-Nenhuma tarefa no momento.
+### BIB-002 — Listar os itens do usuário
+
+- Objetivo: permitir que o usuário autenticado consulte seu acervo.
+- Depende de: BIB-012.
+- Aceite:
+  - usa a listagem paginada e filtrada do sistema, com consulta e paginação no servidor;
+  - mostra somente itens ativos cujo `ownerUuid` corresponde ao usuário autenticado, com descrição, ano, localização, autores, gêneros e editoras ativos do mesmo usuário;
+  - permite busca por descrição, filtro de ano (inicial e final), localização, autor, gênero e editora, além de ordenação por descrição, ano e atualização;
+  - suporta múltiplos filtros de relações quando a regra de interface exigir;
+  - inclui estados vazio, carregamento e erro, preservando filtros e página na URL;
+  - evita N+1 ao carregar as relações exibidas na página atual.
+- Regra confirmada: registros com `deletedAt` preenchido não aparecem na lista nem nas opções de filtro; relações que não pertencem ao usuário autenticado também não são expostas.
+- Verificação:
+  - testar busca, cada filtro isolado e combinações de filtros com dados de usuários diferentes;
+  - testar paginação, mudança de ordenação e retorno para a primeira página após alterar filtros;
+  - confirmar consultas parametrizadas e executar `npm run check`.
 
 ## Bloqueadas
 

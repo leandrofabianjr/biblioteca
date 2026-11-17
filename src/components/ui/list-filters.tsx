@@ -17,7 +17,10 @@ export function ListFilters({
   searchPlaceholder = "Buscar",
 }: ListFiltersProps) {
   return (
-    <form action={pathname} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <form
+      action={pathname}
+      className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+    >
       <div className="min-w-0 flex-1">
         <SearchInput
           defaultValue={searchDefaultValue}

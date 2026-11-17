@@ -1,0 +1,39 @@
+import { z } from "zod";
+
+import { listQuerySchema } from "@/dto/common";
+
+const relationIdsSchema = z.array(z.uuid()).catch([]).default([]);
+const optionalYearSchema = z
+  .union([z.literal(""), z.coerce.number().int().min(0).max(9999)])
+  .transform((value) => (value === "" ? undefined : value))
+  .optional()
+  .catch(undefined);
+
+export const itemSortValues = [
+  "updatedAtDesc",
+  "descriptionAsc",
+  "yearDesc",
+] as const;
+
+export const itemListQuerySchema = listQuerySchema.extend({
+  authorIds: relationIdsSchema,
+  genreIds: relationIdsSchema,
+  locationIds: relationIdsSchema,
+  publisherIds: relationIdsSchema,
+  sort: z.enum(itemSortValues).catch("updatedAtDesc").default("updatedAtDesc"),
+  yearFrom: optionalYearSchema,
+  yearTo: optionalYearSchema,
+});
+
+export type ItemListQuery = z.output<typeof itemListQuerySchema>;
+
+export type ItemListEntry = {
+  authors: string[];
+  description: string;
+  genres: string[];
+  location: string | null;
+  publishers: string[];
+  updatedAt: string;
+  uuid: string;
+  year: number;
+};

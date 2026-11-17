@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
 
-const protectedRoutes = new Set(["/usuario"]);
+const protectedRoutes = new Set(["/itens", "/usuario"]);
 const guestRoutes = new Set(["/", "/login"]);
 
 export async function proxy(request: NextRequest) {
@@ -25,5 +25,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/usuario"],
+  matcher: ["/", "/login", "/itens", "/usuario"],
 };
