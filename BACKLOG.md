@@ -5,12 +5,28 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
+### BIB-014 — Estabelecer o padrão reutilizável de diálogos roteados
+
+- Objetivo: estabelecer para os CRUDs autenticados um padrão de diálogo guiado pela URL, reutilizável para criação, visualização e edição de recursos.
+- Depende de: nenhuma.
+- Aceite:
+  - a navegação interna de uma listagem para uma rota de recurso abre seu conteúdo no slot paralelo `@modal`, por meio de uma rota de interceptação, mantendo a listagem e seus filtros visíveis ao fundo;
+  - o endereço canônico é atualizado para cada ação, como `/itens/novo`, `/itens/[uuid]` e `/itens/[uuid]/editar`; acesso direto, compartilhamento ou atualização dessas URLs renderiza a página completa correspondente, sem diálogo;
+  - a estrutura inclui o fallback do slot (`default.tsx`) e a rota de limpeza necessária para que o diálogo não permaneça aberto ao navegar para outra tela;
+  - fechar o diálogo por botão, Escape, clique fora ou Voltar retorna à listagem anterior e preserva seus parâmetros de busca, filtros e paginação; Avançar reabre o diálogo quando aplicável;
+  - o invólucro é um componente reutilizável baseado no `Dialog` do shadcn, com título, descrição, foco e fechamento acessíveis, separado do conteúdo de cada recurso para evitar duplicação entre a página completa e o diálogo.
+- Verificação: testar navegação interna, acesso direto, atualização, compartilhamento da URL, Voltar/Avançar e cada forma de fechamento; executar `npm run check` e `npm run build`.
+
 ### BIB-003 — Cadastrar itens e relacionamentos
 
-- Objetivo: permitir o cadastro de itens, autores, gêneros, editoras e localizações associados ao acervo do usuário.
-- Depende de: BIB-001 e BIB-002.
-- Aceite: o formulário valida descrição, ano e relações; permite múltiplos autores, gêneros e editoras; as relações são persistidas de forma atômica.
-- Verificação: testar cadastros válidos, inválidos e com múltiplas relações em uma base isolada.
+- Objetivo: permitir o cadastro de itens e seus relacionamentos no acervo do usuário, a partir da listagem ou por URL direta.
+- Depende de: BIB-001, BIB-002 e BIB-014.
+- Aceite:
+  - a ação de cadastrar na listagem abre `/itens/novo` no diálogo roteado, sem descartar a busca, os filtros ou a paginação em uso; abrir essa URL diretamente mostra a página completa de cadastro;
+  - o formulário valida descrição, ano e relações; permite múltiplos autores, gêneros e editoras, respeitando os dados disponíveis do proprietário autenticado;
+  - a criação persiste o item e seus vínculos de forma atômica, não permite relacionar registros de outro usuário e atualiza a listagem após o sucesso;
+  - cancelar ou fechar não cria registros e retorna à listagem preservando seu estado; erros de validação e de persistência permanecem compreensíveis no formulário.
+- Verificação: testar cadastros válidos, inválidos e com múltiplas relações em uma base isolada; testar abertura pelo diálogo e diretamente pela URL.
 
 ### BIB-004 — Criar cadastros relacionados durante o item
 
@@ -22,16 +38,16 @@ A ordem das tarefas em cada estado indica a prioridade.
 ### BIB-005 — Gerenciar autores, gêneros, editoras e localizações
 
 - Objetivo: disponibilizar telas próprias para os cadastros relacionados.
-- Depende de: BIB-001.
-- Aceite: cada recurso possui lista, criação, edição e remoção compatíveis com as relações existentes e restritas ao proprietário.
+- Depende de: BIB-001 e BIB-014.
+- Aceite: cada recurso possui lista, criação, edição e remoção compatíveis com as relações existentes e restritas ao proprietário; criação e edição reutilizam o padrão de diálogo roteado, com página completa disponível por URL direta.
 - Verificação: validar leitura e mutação entre usuários distintos e confirmar as regras de exclusão com dados vinculados.
 
 ### BIB-006 — Criar detalhe e edição de item
 
-- Objetivo: permitir consultar e atualizar todo o conjunto de dados de um item.
-- Depende de: BIB-003 e BIB-005.
-- Aceite: a tela exibe relações completas; a edição atualiza dados e vínculos sem afetar itens de outros usuários.
-- Verificação: testar alterações de campos e relações, incluindo remoção e substituição de vínculos, em uma base isolada.
+- Objetivo: permitir consultar e atualizar todo o conjunto de dados de um item pela listagem ou por URL direta.
+- Depende de: BIB-003, BIB-005 e BIB-014.
+- Aceite: a listagem abre o detalhe em `/itens/[uuid]` e a edição em `/itens/[uuid]/editar` usando o diálogo roteado; em acesso direto essas mesmas URLs mostram páginas completas. A tela exibe relações completas; a edição atualiza dados e vínculos sem afetar itens de outros usuários.
+- Verificação: testar abertura pelo diálogo e diretamente pela URL, além de alterações de campos e relações, incluindo remoção e substituição de vínculos, em uma base isolada.
 
 ### BIB-007 — Criar dashboard inicial
 
