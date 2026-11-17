@@ -5,22 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-013 — Criar seletor de relações com busca e chips
-
-- Objetivo: substituir os `RelationFilter` da listagem de itens por um controle reutilizável para selecionar múltiplas relações com clareza em telas pequenas e grandes.
-- Depende de: BIB-012.
-- Aceite:
-  - o componente compartilhado fica em `src/components/ui/` e recebe opções, valores selecionados, rótulos e callbacks por props, sem acoplamento a `item`;
-  - cada instância oferece busca textual para filtrar localmente as opções disponíveis, mantendo a seleção atual intacta;
-  - os valores escolhidos aparecem como chips em uma faixa com rolagem horizontal, sem quebrar ou ocultar controles em telas estreitas;
-  - cada chip possui uma ação acessível para remover somente aquela opção;
-  - o campo tem uma ação acessível para limpar todas as opções selecionadas;
-  - `item-list-screen.tsx` usa o novo componente para localização, autor, gênero e editora, preservando os filtros na URL ao aplicar a busca.
-- Verificação:
-  - testar busca com e sem resultados, seleção e remoção individual, limpeza total e múltiplas opções em tela estreita;
-  - confirmar que a navegação por teclado e os nomes acessíveis das ações funcionam;
-  - executar `npm run check` e `npm run build`.
-
 ### BIB-003 — Cadastrar itens e relacionamentos
 
 - Objetivo: permitir o cadastro de itens, autores, gêneros, editoras e localizações associados ao acervo do usuário.
@@ -72,23 +56,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## Em andamento
 
-### BIB-002 — Listar os itens do usuário
-
-- Objetivo: permitir que o usuário autenticado consulte seu acervo.
-- Depende de: BIB-012.
-- Aceite:
-  - usa a listagem paginada e filtrada do sistema, com consulta e paginação no servidor;
-  - mostra somente itens ativos cujo `ownerUuid` corresponde ao usuário autenticado, com descrição, ano, localização, autores, gêneros e editoras ativos do mesmo usuário;
-  - permite busca por descrição, filtro de ano (inicial e final), localização, autor, gênero e editora, além de ordenação por descrição, ano e atualização;
-  - suporta múltiplos filtros de relações quando a regra de interface exigir;
-  - inclui estados vazio, carregamento e erro, preservando filtros e página na URL;
-  - evita N+1 ao carregar as relações exibidas na página atual.
-- Regra confirmada: registros com `deletedAt` preenchido não aparecem na lista nem nas opções de filtro; relações que não pertencem ao usuário autenticado também não são expostas.
-- Verificação:
-  - testar busca, cada filtro isolado e combinações de filtros com dados de usuários diferentes;
-  - testar paginação, mudança de ordenação e retorno para a primeira página após alterar filtros;
-  - confirmar consultas parametrizadas e executar `npm run check`.
-
 ## Bloqueadas
 
 Nenhuma tarefa no momento.
@@ -118,3 +85,20 @@ Nenhuma tarefa no momento.
 - Objetivo: autenticar usuários por Google preservando os identificadores legados da tabela `user`.
 - Aceite: Better Auth usa `user.uuid` como identificador, expõe o handler de autenticação, cria sessões e permite vincular contas Google existentes pelo e-mail.
 - Verificação: fluxo de login validado em desenvolvimento; `npm run check` e `npm run build` executados com sucesso.
+
+### BIB-002 — Listar os itens do usuário
+
+- Objetivo: permitir que o usuário autenticado consulte seu acervo.
+- Depende de: BIB-012.
+- Aceite:
+  - usa a listagem paginada e filtrada do sistema, com consulta e paginação no servidor;
+  - mostra somente itens ativos cujo `ownerUuid` corresponde ao usuário autenticado, com descrição, ano, localização, autores, gêneros e editoras ativos do mesmo usuário;
+  - permite busca por descrição, filtro de ano (inicial e final), localização, autor, gênero e editora, além de ordenação por descrição, ano e atualização;
+  - suporta múltiplos filtros de relações quando a regra de interface exigir;
+  - inclui estados vazio, carregamento e erro, preservando filtros e página na URL;
+  - evita N+1 ao carregar as relações exibidas na página atual.
+- Regra confirmada: registros com `deletedAt` preenchido não aparecem na lista nem nas opções de filtro; relações que não pertencem ao usuário autenticado também não são expostas.
+- Verificação:
+  - testar busca, cada filtro isolado e combinações de filtros com dados de usuários diferentes;
+  - testar paginação, mudança de ordenação e retorno para a primeira página após alterar filtros;
+  - confirmar consultas parametrizadas e executar `npm run check`.
