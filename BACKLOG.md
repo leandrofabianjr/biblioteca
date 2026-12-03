@@ -5,6 +5,12 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
+### BIB-017 — Validar fluxos autenticados de cadastros e itens
+
+- Objetivo: verificar no navegador os fluxos entregues nas BIB-005 e BIB-016.
+- Aceite: criação, edição e remoção dos cadastros funcionam para o proprietário; a edição de item abre pelo diálogo e por acesso direto, inclusive com pré-carregamento; identificadores inválidos são tratados como não encontrados.
+- Verificação: testar os fluxos autenticados com usuários distintos na base isolada e investigar a origem do prefixo `(.)` caso o erro reapareça. A concorrência com o sistema legado permanece na BIB-008.
+
 ### BIB-006 — Criar detalhe de item
 
 - Objetivo: permitir consultar todo o conjunto de dados de um item pela listagem ou por URL direta.
@@ -35,12 +41,18 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## Em andamento
 
+## Bloqueadas
+
+Nenhuma tarefa no momento.
+
+## Concluídas
+
 ### BIB-016 — Investigar parâmetro de rota de interceptação no desenvolvimento
 
 - Objetivo: identificar por que a renderização da rota de edição de item recebeu um UUID com o prefixo interno `(.)` do Next.js.
 - Aceite: a navegação autenticada para edição abre o diálogo com o UUID correto, sem solicitações internas que gerem erro; acesso direto com identificador inválido é tratado como não encontrado.
 - Verificação: reproduzir a partir da listagem no ambiente de desenvolvimento e testar navegação, pré-carregamento e acesso direto.
-- Verificação parcial: tratamento do marcador aplicado somente aos diálogos interceptados; verificados parâmetros com e sem marcador e UUID inválido. `npm run check` e `npm run build` passaram. Falta validar navegação autenticada, pré-carregamento e acesso direto no navegador.
+- Verificação parcial: tratamento do marcador aplicado somente aos diálogos interceptados; verificados parâmetros com e sem marcador e UUID inválido. `npm run check` e `npm run build` passaram. Validação autenticada e investigação adicional, se necessária, registradas na BIB-017.
 
 ### BIB-005 — Gerenciar autores, gêneros, editoras e localizações
 
@@ -49,13 +61,7 @@ A ordem das tarefas em cada estado indica a prioridade.
 - Aceite: cada recurso possui lista, criação, edição e remoção compatíveis com as relações existentes e restritas ao proprietário; criação e edição reutilizam o padrão de diálogo roteado, com página completa disponível por URL direta.
 - Verificação: validar leitura e mutação entre usuários distintos e confirmar as regras de exclusão com dados vinculados.
 - Regra confirmada: impedir a remoção enquanto houver vínculos com itens, inclusive itens removidos logicamente.
-- Verificação parcial: `npm run check` e `npm run build` passaram. Na base isolada, uma transação revertida verificou os quatro tipos com vínculo, sem vínculo e com outro proprietário. Permanecem pendentes testes interativos autenticados e a análise de concorrência com escritas do sistema legado.
-
-## Bloqueadas
-
-Nenhuma tarefa no momento.
-
-## Concluídas
+- Verificação parcial: `npm run check` e `npm run build` passaram. Na base isolada, uma transação revertida verificou os quatro tipos com vínculo, sem vínculo e com outro proprietário. Os testes interativos estão na BIB-017 e a análise de concorrência na BIB-008.
 
 ### BIB-004 — Criar cadastros relacionados durante o item
 
