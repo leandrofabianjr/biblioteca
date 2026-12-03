@@ -5,12 +5,12 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-008 — Consolidar autorização e integridade das mutações
+### BIB-018 — Auditar relações históricas indisponíveis
 
-- Objetivo: garantir que nenhuma consulta ou escrita atravesse os limites do acervo do usuário autenticado.
-- Depende de: BIB-003 e BIB-005.
-- Aceite: toda mutação valida `ownerUuid`, relações pertencem ao mesmo usuário e as regras do banco legado foram confirmadas antes de cada escrita.
-- Verificação: executar cenários de acesso indevido e testes de concorrência relevantes em uma base isolada.
+- Objetivo: identificar e tratar vínculos históricos de itens ativos com relações excluídas ou de outro proprietário, sem descartar dados.
+- Depende de: confirmação das regras para reconciliar cada caso e validação em uma base isolada antes de qualquer alteração.
+- Aceite: existe um diagnóstico seguro para o banco de destino e uma forma revisável de reconciliar os registros conforme as regras aprovadas.
+- Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros indisponíveis; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. A edição preserva esses vínculos sem expô-los ao cliente.
 
 ### BIB-009 — Substituir a tela provisória de perfil
 
@@ -26,6 +26,14 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-008 — Consolidar autorização e integridade das mutações
+
+- Objetivo: garantir que consultas e mutações da aplicação respeitem os limites do acervo autenticado.
+- Depende de: BIB-003 e BIB-005.
+- Aceite: mutações validam o proprietário no servidor; novas relações pertencem ao mesmo usuário e estão ativas; vínculos históricos indisponíveis são preservados sem exposição ao cliente.
+- Contexto: o usuário confirmou que o sistema legado não está mais em uso. A proteção concorrente depende de as escritas passarem pela aplicação; o banco atual não impede que um cliente externo ignore essas regras. A auditoria dos dados históricos ficou na BIB-018.
+- Verificação: ações reais testadas em base isolada contra acesso indevido, relações de outros usuários ou excluídas, preservação e substituição explícita de vínculos históricos, edições simultâneas e concorrência entre cadastro de item e remoção dos quatro tipos de relação. `npm run check` e `npm run build` passaram; dados temporários foram removidos.
 
 ### BIB-007 — Criar dashboard inicial
 

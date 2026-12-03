@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, isNull, notExists } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
+import { withDatabaseTransaction } from "@/db/transaction";
 import { author, genre, item, itemAuthors, itemGenres, itemPublishers, location, publisher } from "@/db/schema";
 import { relationCreateSchema, relationTypeSchema } from "@/dto/relation-create";
 import { getSession } from "@/lib/session";
@@ -52,14 +53,21 @@ export async function removeRelation(type: unknown, uuid: unknown) {
   const relationType = relationTypeSchema.parse(type);
   const id = z.uuid().parse(uuid);
   const ownerUuid = session.user.id;
-  const now = new Date().toISOString();
-  const rows = relationType === "author"
-    ? await db.update(author).set({ deletedAt: now, updatedAt: now }).where(and(eq(author.uuid, id), eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt), notExists(db.select({ id: itemAuthors.itemUuid }).from(itemAuthors).where(eq(itemAuthors.authorUuid, author.uuid))))).returning({ id: author.uuid })
-    : relationType === "genre"
-      ? await db.update(genre).set({ deletedAt: now, updatedAt: now }).where(and(eq(genre.uuid, id), eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt), notExists(db.select({ id: itemGenres.itemUuid }).from(itemGenres).where(eq(itemGenres.genreUuid, genre.uuid))))).returning({ id: genre.uuid })
-      : relationType === "publisher"
-        ? await db.update(publisher).set({ deletedAt: now, updatedAt: now }).where(and(eq(publisher.uuid, id), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt), notExists(db.select({ id: itemPublishers.itemUuid }).from(itemPublishers).where(eq(itemPublishers.publisherUuid, publisher.uuid))))).returning({ id: publisher.uuid })
-        : await db.update(location).set({ deletedAt: now, updatedAt: now }).where(and(eq(location.uuid, id), eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt), notExists(db.select({ id: item.uuid }).from(item).where(eq(item.locationUuid, location.uuid))))).returning({ id: location.uuid });
+  const rows = await withDatabaseTransaction(async (tx) => {
+    const table = relationType === "author" ? author : relationType === "genre" ? genre : relationType === "publisher" ? publisher : location;
+    const [locked] = await tx.select({ uuid: table.uuid }).from(table)
+      .where(and(eq(table.uuid, id), eq(table.ownerUuid, ownerUuid), isNull(table.deletedAt))).for("update");
+    if (!locked) return [];
+    // A verificação usa um novo snapshot depois de obter o bloqueio do registro.
+    const now = new Date().toISOString();
+    return relationType === "author"
+      ? tx.update(author).set({ deletedAt: now, updatedAt: now }).where(and(eq(author.uuid, id), eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt), notExists(tx.select({ id: itemAuthors.itemUuid }).from(itemAuthors).where(eq(itemAuthors.authorUuid, author.uuid))))).returning({ id: author.uuid })
+      : relationType === "genre"
+        ? tx.update(genre).set({ deletedAt: now, updatedAt: now }).where(and(eq(genre.uuid, id), eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt), notExists(tx.select({ id: itemGenres.itemUuid }).from(itemGenres).where(eq(itemGenres.genreUuid, genre.uuid))))).returning({ id: genre.uuid })
+        : relationType === "publisher"
+          ? tx.update(publisher).set({ deletedAt: now, updatedAt: now }).where(and(eq(publisher.uuid, id), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt), notExists(tx.select({ id: itemPublishers.itemUuid }).from(itemPublishers).where(eq(itemPublishers.publisherUuid, publisher.uuid))))).returning({ id: publisher.uuid })
+          : tx.update(location).set({ deletedAt: now, updatedAt: now }).where(and(eq(location.uuid, id), eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt), notExists(tx.select({ id: item.uuid }).from(item).where(eq(item.locationUuid, location.uuid))))).returning({ id: location.uuid });
+  });
   if (!rows.length) return { success: false as const };
   for (const path of ["/itens", "/autores", "/generos", "/editoras", "/localizacoes"]) revalidatePath(path);
   return { success: true as const };

@@ -16,9 +16,10 @@ export async function getItemFormData(ownerUuid: string, itemUuid?: string) {
   const existing = (await db.select().from(item).where(and(eq(item.uuid, itemUuid), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).limit(1))[0];
   if (!existing) return null;
   const [itemAuthorsRows, itemGenresRows, itemPublishersRows] = await Promise.all([
-    db.select({ id: itemAuthors.authorUuid }).from(itemAuthors).where(eq(itemAuthors.itemUuid, itemUuid)),
-    db.select({ id: itemGenres.genreUuid }).from(itemGenres).where(eq(itemGenres.itemUuid, itemUuid)),
-    db.select({ id: itemPublishers.publisherUuid }).from(itemPublishers).where(eq(itemPublishers.itemUuid, itemUuid)),
+    db.select({ id: itemAuthors.authorUuid }).from(itemAuthors).innerJoin(author, eq(itemAuthors.authorUuid, author.uuid)).where(and(eq(itemAuthors.itemUuid, itemUuid), eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt))),
+    db.select({ id: itemGenres.genreUuid }).from(itemGenres).innerJoin(genre, eq(itemGenres.genreUuid, genre.uuid)).where(and(eq(itemGenres.itemUuid, itemUuid), eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))),
+    db.select({ id: itemPublishers.publisherUuid }).from(itemPublishers).innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid)).where(and(eq(itemPublishers.itemUuid, itemUuid), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))),
   ]);
-  return { authors, defaults: { authorIds: itemAuthorsRows.map((row) => row.id), description: existing.description, genreIds: itemGenresRows.map((row) => row.id), locationUuid: existing.locationUuid ?? "", publisherIds: itemPublishersRows.map((row) => row.id), year: String(existing.year) }, genres, locations, publishers };
+  const hasUnavailableLocation = existing.locationUuid !== null && !locations.some((option) => option.id === existing.locationUuid);
+  return { authors, defaults: { authorIds: itemAuthorsRows.map((row) => row.id), description: existing.description, genreIds: itemGenresRows.map((row) => row.id), locationUuid: hasUnavailableLocation ? "" : existing.locationUuid ?? "", publisherIds: itemPublishersRows.map((row) => row.id), year: String(existing.year) }, genres, hasUnavailableLocation, locations, publishers };
 }
