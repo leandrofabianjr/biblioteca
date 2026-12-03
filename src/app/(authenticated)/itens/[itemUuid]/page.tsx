@@ -1,4 +1,4 @@
-import { ItemRouteScreen } from "@/components/item-route-screen";
+import { ItemRouteEntry } from "@/components/item-route-screen";
 
 export const instant = false;
 
@@ -6,8 +6,6 @@ type ItemPageProps = {
   params: Promise<{ itemUuid: string }>;
 };
 
-export default async function ItemPage({ params }: ItemPageProps) {
-  const { itemUuid } = await params;
-
-  return <ItemRouteScreen itemUuid={itemUuid} mode="view" />;
+export default function ItemPage({ params }: ItemPageProps) {
+  return <ItemRouteEntry params={params} mode="view" />;
 }

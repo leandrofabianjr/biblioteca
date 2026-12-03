@@ -52,7 +52,7 @@ export function ItemListCard({ item }: ItemListCardProps) {
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-medium">{item.description}</h2>
+                <h2 className="truncate text-sm font-medium"><Link className="underline-offset-4 hover:underline focus-visible:underline" href={`/itens/${item.uuid}`}>{item.description}</Link></h2>
                 <p className="mt-1 text-xs/relaxed text-muted-foreground">
                   {item.year}
                   {item.location ? ` · ${item.location}` : " · Sem localização"}

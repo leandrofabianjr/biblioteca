@@ -5,13 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-006 — Criar detalhe de item
-
-- Objetivo: permitir consultar todo o conjunto de dados de um item pela listagem ou por URL direta.
-- Depende de: BIB-003 e BIB-014.
-- Aceite: a listagem abre o detalhe em `/itens/[uuid]` usando o diálogo roteado; em acesso direto essa URL mostra uma página completa. A tela exibe relações completas e não expõe itens de outros usuários.
-- Verificação: testar abertura pelo diálogo e diretamente pela URL, incluindo acesso a itens de usuários diferentes, em uma base isolada.
-
 ### BIB-007 — Criar dashboard inicial
 
 - Objetivo: apresentar um resumo útil do acervo após o login.
@@ -40,6 +33,13 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-006 — Criar detalhe de item
+
+- Objetivo: permitir consultar todo o conjunto de dados de um item pela listagem ou por URL direta.
+- Depende de: BIB-003 e BIB-014.
+- Aceite: a listagem abre o detalhe em `/itens/[uuid]` usando o diálogo roteado; em acesso direto essa URL mostra uma página completa. A tela exibe relações completas e não expõe itens de outros usuários.
+- Verificação: `npm run check` e `npm run build` passaram. No Chrome em servidor de produção local, com dois usuários e registros temporários na base isolada, foram verificados diálogo, acesso direto, múltiplas relações, ocultação de relações excluídas ou de outro usuário e bloqueio de acesso ao item por outro proprietário. Os dados de teste foram removidos.
 
 ### BIB-017 — Validar fluxos autenticados de cadastros e itens
 

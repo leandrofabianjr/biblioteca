@@ -1,16 +1,12 @@
-import { BookOpen, Pencil, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { z } from "zod";
 
 import { RoutedDialog } from "@/components/routed-dialog";
+import { ItemDetail } from "@/components/item-detail";
 import { ItemForm } from "@/components/item-form";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { LoadingState } from "@/components/ui/loading-state";
+import { getItemDetail } from "@/lib/item-detail";
 import { getItemFormData } from "@/lib/item-form-data";
 import { interceptedRouteParam } from "@/lib/intercepted-route";
 import { getSession } from "@/lib/session";
@@ -22,50 +18,49 @@ type ItemRouteScreenProps = {
   mode: ItemRouteMode;
 };
 
+type ItemRouteEntryProps = {
+  params: Promise<{ itemUuid: string }>;
+  mode: "edit" | "view";
+  modal?: boolean;
+};
+
+export function ItemRouteEntry({ params, mode, modal = false }: ItemRouteEntryProps) {
+  return <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteParamsContent params={params} mode={mode} modal={modal} /></Suspense>;
+}
+
+async function ItemRouteParamsContent({ params, mode, modal }: ItemRouteEntryProps) {
+  const { itemUuid } = await params;
+  return modal ? <ItemRouteModal itemUuid={itemUuid} mode={mode} /> : <ItemRouteScreen itemUuid={itemUuid} mode={mode} />;
+}
+
 const routeDetails = {
   create: {
     description: "Adicione um item e relacione seus metadados ao acervo.",
-    icon: Plus,
     title: "Cadastrar item",
-    unavailableDescription: "O formulário de cadastro será implementado na BIB-003.",
   },
   edit: {
     description: "Atualize os dados e relacionamentos deste item.",
-    icon: Pencil,
     title: "Editar item",
-    unavailableDescription: "A edição será implementada na BIB-006.",
   },
   view: {
     description: "Consulte os dados e relacionamentos deste item.",
-    icon: BookOpen,
     title: "Detalhes do item",
-    unavailableDescription: "A visualização será implementada na BIB-006.",
   },
 } as const;
 
 async function ItemRouteContent({ itemUuid, mode }: ItemRouteScreenProps) {
   if (itemUuid !== undefined && !z.uuid().safeParse(itemUuid).success) notFound();
-  const { icon: Icon, unavailableDescription } = routeDetails[mode];
-
-  if (mode !== "view") {
-    const session = await getSession();
-    const data = session ? await getItemFormData(session.user.id, itemUuid) : null;
-    if (data) {
-      return <ItemForm itemUuid={itemUuid} {...data} />;
-    }
+  const session = await getSession();
+  if (!session) notFound();
+  if (mode === "view") {
+    if (!itemUuid) notFound();
+    const item = await getItemDetail(session.user.id, itemUuid);
+    if (!item) notFound();
+    return <ItemDetail item={item} />;
   }
-
-  return (
-    <Empty className="min-h-48">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Icon aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>Em preparação</EmptyTitle>
-        <EmptyDescription>{unavailableDescription}</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
-  );
+  const data = await getItemFormData(session.user.id, itemUuid);
+  if (!data) notFound();
+  return <ItemForm itemUuid={itemUuid} {...data} />;
 }
 
 export async function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) {
@@ -78,7 +73,7 @@ export async function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) 
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{description}</p>
       </header>
-      <ItemRouteContent itemUuid={itemUuid} mode={mode} />
+      <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteContent itemUuid={itemUuid} mode={mode} /></Suspense>
     </main>
   );
 }
@@ -88,7 +83,7 @@ export async function ItemRouteModal({ itemUuid, mode }: ItemRouteScreenProps) {
 
   return (
     <RoutedDialog description={description} title={title}>
-      <ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} />
+      <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} /></Suspense>
     </RoutedDialog>
   );
 }
