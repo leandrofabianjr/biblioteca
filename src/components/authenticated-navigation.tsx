@@ -26,6 +26,7 @@ export function AuthenticatedNavigation({
           <BookOpen aria-hidden="true" data-icon="inline-start" />
           Itens
         </Button>
+        <Button nativeButton={false} render={<Link href="/autores" />} variant="ghost">Cadastros</Button>
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />

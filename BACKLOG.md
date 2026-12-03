@@ -5,13 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-005 — Gerenciar autores, gêneros, editoras e localizações
-
-- Objetivo: disponibilizar telas próprias para os cadastros relacionados.
-- Depende de: BIB-001 e BIB-014.
-- Aceite: cada recurso possui lista, criação, edição e remoção compatíveis com as relações existentes e restritas ao proprietário; criação e edição reutilizam o padrão de diálogo roteado, com página completa disponível por URL direta.
-- Verificação: validar leitura e mutação entre usuários distintos e confirmar as regras de exclusão com dados vinculados.
-
 ### BIB-006 — Criar detalhe de item
 
 - Objetivo: permitir consultar todo o conjunto de dados de um item pela listagem ou por URL direta.
@@ -41,6 +34,15 @@ A ordem das tarefas em cada estado indica a prioridade.
 - Verificação: testar a rota com e sem sessão e executar `npm run check`.
 
 ## Em andamento
+
+### BIB-005 — Gerenciar autores, gêneros, editoras e localizações
+
+- Objetivo: disponibilizar telas próprias para os cadastros relacionados.
+- Depende de: BIB-001 e BIB-014.
+- Aceite: cada recurso possui lista, criação, edição e remoção compatíveis com as relações existentes e restritas ao proprietário; criação e edição reutilizam o padrão de diálogo roteado, com página completa disponível por URL direta.
+- Verificação: validar leitura e mutação entre usuários distintos e confirmar as regras de exclusão com dados vinculados.
+- Regra confirmada: impedir a remoção enquanto houver vínculos com itens, inclusive itens removidos logicamente.
+- Verificação parcial: `npm run check` e `npm run build` passaram. Na base isolada, uma transação revertida verificou os quatro tipos com vínculo, sem vínculo e com outro proprietário. Permanecem pendentes testes interativos autenticados e a análise de concorrência com escritas do sistema legado.
 
 ## Bloqueadas
 
