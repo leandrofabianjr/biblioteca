@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
 
-const protectedRoutes = ["/itens", "/usuario", "/autores", "/generos", "/editoras", "/localizacoes"];
+const protectedRoutes = ["/inicio", "/itens", "/usuario", "/autores", "/generos", "/editoras", "/localizacoes"];
 const guestRoutes = new Set(["/", "/login"]);
 
 function matchesProtectedRoute(pathname: string) {
@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (guestRoutes.has(pathname) && session) {
-    return NextResponse.redirect(new URL("/usuario", request.url));
+    return NextResponse.redirect(new URL("/inicio", request.url));
   }
 
   if (pathname === "/") {
@@ -31,5 +31,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/itens/:path*", "/usuario/:path*", "/autores/:path*", "/generos/:path*", "/editoras/:path*", "/localizacoes/:path*"],
+  matcher: ["/", "/login", "/inicio/:path*", "/itens/:path*", "/usuario/:path*", "/autores/:path*", "/generos/:path*", "/editoras/:path*", "/localizacoes/:path*"],
 };

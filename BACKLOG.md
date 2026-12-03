@@ -5,13 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-007 — Criar dashboard inicial
-
-- Objetivo: apresentar um resumo útil do acervo após o login.
-- Depende de: BIB-002 e BIB-005.
-- Aceite: o dashboard mostra totais de itens, autores, gêneros, editoras e localizações do usuário, além de atalhos úteis para o fluxo principal.
-- Verificação: conferir os totais para usuários com acervos distintos e executar `npm run build`.
-
 ### BIB-008 — Consolidar autorização e integridade das mutações
 
 - Objetivo: garantir que nenhuma consulta ou escrita atravesse os limites do acervo do usuário autenticado.
@@ -33,6 +26,13 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-007 — Criar dashboard inicial
+
+- Objetivo: apresentar um resumo útil do acervo após o login.
+- Depende de: BIB-002 e BIB-005.
+- Aceite: o dashboard mostra totais de itens, autores, gêneros, editoras e localizações do usuário, além de atalhos úteis para o fluxo principal.
+- Verificação: `npm run check` e `npm run build` passaram. No Chrome e servidor de produção locais, dois usuários temporários com acervos distintos tiveram os totais ativos conferidos, incluindo registros excluídos; foram verificados os atalhos, a proteção sem sessão e o layout em 320, 768 e 1440 pixels. Os dados temporários foram removidos.
 
 ### BIB-006 — Criar detalhe de item
 

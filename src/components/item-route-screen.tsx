@@ -30,6 +30,9 @@ export function ItemRouteEntry({ params, mode, modal = false }: ItemRouteEntryPr
 
 async function ItemRouteParamsContent({ params, mode, modal }: ItemRouteEntryProps) {
   const { itemUuid } = await params;
+  if (modal && mode === "view" && interceptedRouteParam(itemUuid) === "novo") {
+    return <ItemRouteModal mode="create" />;
+  }
   return modal ? <ItemRouteModal itemUuid={itemUuid} mode={mode} /> : <ItemRouteScreen itemUuid={itemUuid} mode={mode} />;
 }
 

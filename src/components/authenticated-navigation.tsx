@@ -1,9 +1,9 @@
-import { BookOpen, UserRound } from "lucide-react";
+import { BookOpen, House, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 type AuthenticatedNavigationProps = {
   userName: string;
@@ -15,30 +15,26 @@ export function AuthenticatedNavigation({
   return (
     <nav
       aria-label="Navegação autenticada"
-      className="flex min-h-12 items-center gap-2 bg-card px-4 sm:px-6"
+      className="flex min-h-12 flex-wrap items-center gap-2 bg-card px-4 py-2 sm:px-6"
     >
       <div className="flex flex-1 items-center gap-2">
-        <Button
-          nativeButton={false}
-          render={<Link href="/itens" />}
-          variant="ghost"
-        >
+        <Link href="/inicio" aria-label="Início" title="Início" className={buttonVariants({ variant: "ghost", size: "icon" })}><House aria-hidden="true" /></Link>
+        <Link href="/itens" className={buttonVariants({ variant: "ghost" })}>
           <BookOpen aria-hidden="true" data-icon="inline-start" />
           Itens
-        </Button>
-        <Button nativeButton={false} render={<Link href="/autores" />} variant="ghost">Cadastros</Button>
+        </Link>
+        <Link href="/autores" className={buttonVariants({ variant: "ghost" })}>Cadastros</Link>
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        <Button
+        <Link
           aria-label={`Abrir perfil de ${userName}`}
-          nativeButton={false}
-          render={<Link href="/usuario" />}
-          variant="secondary"
+          href="/usuario"
+          className={buttonVariants({ variant: "secondary" })}
         >
           <UserRound aria-hidden="true" data-icon="inline-start" />
           <span className="hidden sm:inline">Perfil</span>
-        </Button>
+        </Link>
         <LogoutButton />
       </div>
     </nav>
