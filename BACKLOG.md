@@ -5,12 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-017 — Validar fluxos autenticados de cadastros e itens
-
-- Objetivo: verificar no navegador os fluxos entregues nas BIB-005 e BIB-016.
-- Aceite: criação, edição e remoção dos cadastros funcionam para o proprietário; a edição de item abre pelo diálogo e por acesso direto, inclusive com pré-carregamento; identificadores inválidos são tratados como não encontrados.
-- Verificação: testar os fluxos autenticados com usuários distintos na base isolada e investigar a origem do prefixo `(.)` caso o erro reapareça. A concorrência com o sistema legado permanece na BIB-008.
-
 ### BIB-006 — Criar detalhe de item
 
 - Objetivo: permitir consultar todo o conjunto de dados de um item pela listagem ou por URL direta.
@@ -46,6 +40,12 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-017 — Validar fluxos autenticados de cadastros e itens
+
+- Objetivo: verificar no navegador os fluxos entregues nas BIB-005 e BIB-016.
+- Aceite: criação, edição e remoção dos cadastros funcionam para o proprietário; a edição de item abre pelo diálogo e por acesso direto, inclusive com pré-carregamento; identificadores inválidos são tratados como não encontrados.
+- Verificação: no Chrome em modo oculto, com dois usuários temporários na base isolada, passaram criação, edição, remoção e isolamento para os quatro cadastros; edição de item em diálogo e por URL direta, isolamento e UUID inválido. Em servidor de produção local, o pré-carregamento foi observado e a edição abriu o item correto. Os dados temporários foram removidos. A concorrência com o sistema legado permanece na BIB-008.
 
 ### BIB-016 — Investigar parâmetro de rota de interceptação no desenvolvimento
 
