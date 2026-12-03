@@ -12,21 +12,16 @@ export function ThemeToggle() {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }
 
-  const isDark = resolvedTheme === "dark";
-
   return (
     <Button
-      aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+      aria-label="Alternar tema claro ou escuro"
       onClick={toggleTheme}
       size="icon"
-      title={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+      title="Alternar tema claro ou escuro"
       variant="outline"
     >
-      {isDark ? (
-        <Sun aria-hidden="true" className="size-4" />
-      ) : (
-        <Moon aria-hidden="true" className="size-4" />
-      )}
+      <Sun aria-hidden="true" className="hidden size-4 dark:block" />
+      <Moon aria-hidden="true" className="size-4 dark:hidden" />
     </Button>
   );
 }

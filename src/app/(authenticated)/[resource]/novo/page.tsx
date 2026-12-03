@@ -1,4 +1,4 @@
-import { RelationRouteScreen } from "@/components/relation-route-screen";
-export default async function Page({ params }: { params: Promise<{ resource: string }> }) {
-  return <RelationRouteScreen resource={(await params).resource} />;
+import { RelationRouteEntry } from "@/components/relation-route-screen";
+export default function Page({ params }: { params: Promise<{ resource: string }> }) {
+  return <RelationRouteEntry params={params} />;
 }

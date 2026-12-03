@@ -2,7 +2,7 @@ import { BookOpen, Pencil } from "lucide-react";
 import Link from "next/link";
 
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -58,15 +58,14 @@ export function ItemListCard({ item }: ItemListCardProps) {
                   {item.location ? ` · ${item.location}` : " · Sem localização"}
                 </p>
               </div>
-              <Button
+              <Link
                 aria-label={`Editar ${item.description}`}
-                render={<Link href={`/itens/${item.uuid}/editar`} />}
-                size="icon"
+                className={buttonVariants({ size: "icon", variant: "outline" })}
+                href={`/itens/${item.uuid}/editar`}
                 title={`Editar ${item.description}`}
-                variant="outline"
               >
                 <Pencil aria-hidden="true" />
-              </Button>
+              </Link>
             </div>
             <dl className="grid gap-2 text-xs/relaxed sm:grid-cols-2">
               <ItemListCardSection label="Autores" values={item.authors} />

@@ -5,6 +5,12 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
+### BIB-016 — Investigar parâmetro de rota de interceptação no desenvolvimento
+
+- Objetivo: identificar por que a renderização da rota de edição de item recebeu um UUID com o prefixo interno `(.)` do Next.js.
+- Aceite: a navegação autenticada para edição abre o diálogo com o UUID correto, sem solicitações internas que gerem erro; acesso direto com identificador inválido é tratado como não encontrado.
+- Verificação: reproduzir a partir da listagem no ambiente de desenvolvimento e testar navegação, pré-carregamento e acesso direto.
+
 ### BIB-006 — Criar detalhe de item
 
 - Objetivo: permitir consultar todo o conjunto de dados de um item pela listagem ou por URL direta.

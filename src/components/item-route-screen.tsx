@@ -1,4 +1,6 @@
 import { BookOpen, Pencil, Plus } from "lucide-react";
+import { notFound } from "next/navigation";
+import { z } from "zod";
 
 import { RoutedDialog } from "@/components/routed-dialog";
 import { ItemForm } from "@/components/item-form";
@@ -41,6 +43,7 @@ const routeDetails = {
 } as const;
 
 async function ItemRouteContent({ itemUuid, mode }: ItemRouteScreenProps) {
+  if (itemUuid !== undefined && !z.uuid().safeParse(itemUuid).success) notFound();
   const { icon: Icon, unavailableDescription } = routeDetails[mode];
 
   if (mode !== "view") {

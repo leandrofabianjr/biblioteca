@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ListFilters } from "@/components/ui/list-filters";
@@ -57,10 +57,10 @@ export async function ItemListScreen({
           <p className="text-sm font-medium text-muted-foreground">Acervo</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Itens</h1>
         </div>
-        <Button render={<Link href="/itens/novo" />}>
-          <Plus aria-hidden="true" />
+        <Link className={buttonVariants()} href="/itens/novo">
+          <Plus aria-hidden="true" data-icon="inline-start" />
           Cadastrar item
-        </Button>
+        </Link>
       </header>
       <ListFilters
         appliedFilters={appliedFilters}
