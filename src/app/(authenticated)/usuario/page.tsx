@@ -1,14 +1,5 @@
-import { UserScreen } from "@/components/user-screen";
-import { getSession } from "@/lib/session";
+import { redirect } from "next/navigation";
 
-export const instant = false;
-
-export default async function UserPage() {
-  const session = await getSession();
-
-  if (!session) {
-    return null;
-  }
-
-  return <UserScreen user={session.user} />;
+export default function UserPage() {
+  redirect("/inicio");
 }

@@ -12,13 +12,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 - Aceite: existe um diagnóstico seguro para o banco de destino e uma forma revisável de reconciliar os registros conforme as regras aprovadas.
 - Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros indisponíveis; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. A edição preserva esses vínculos sem expô-los ao cliente.
 
-### BIB-009 — Substituir a tela provisória de perfil
-
-- Objetivo: disponibilizar um perfil de usuário adequado ao produto.
-- Depende de: nenhuma.
-- Aceite: a tela permite consultar as informações relevantes do usuário e mantém a ação de sair acessível.
-- Verificação: testar a rota com e sem sessão e executar `npm run check`.
-
 ## Em andamento
 
 ## Bloqueadas
@@ -26,6 +19,13 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-009 — Integrar dados do perfil ao dashboard
+
+- Objetivo: remover a tela de perfil e apresentar os dados principais do usuário no dashboard inicial.
+- Depende de: BIB-007.
+- Aceite: o dashboard mostra o nome e o e-mail do usuário autenticado; a tela de perfil e seu acesso na navegação são removidos; a ação de sair continua acessível e dados de perfil não são expostos sem sessão.
+- Verificação: `npm run check` e `npm run build` passaram. Em servidor de produção local e Chrome, dois usuários temporários na base isolada tiveram seus dados e isolamento conferidos; foram testados `/usuario` com e sem sessão, logout e acesso após logout. O layout foi verificado em 320 pixels. Dados temporários foram removidos.
 
 ### BIB-008 — Consolidar autorização e integridade das mutações
 

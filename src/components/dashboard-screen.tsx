@@ -3,9 +3,9 @@ import { Plus } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { DashboardTotals } from "@/dto/dashboard";
+import type { DashboardTotals, DashboardUser } from "@/dto/dashboard";
 
-export function DashboardScreen({ totals }: { totals: DashboardTotals }) {
+export function DashboardScreen({ totals, user }: { totals: DashboardTotals; user: DashboardUser }) {
   const entries = [
     { label: "Itens", href: "/itens", total: totals.items },
     { label: "Autores", href: "/autores", total: totals.authors },
@@ -15,7 +15,7 @@ export function DashboardScreen({ totals }: { totals: DashboardTotals }) {
   ];
   return <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 sm:p-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div><h1 className="text-2xl font-semibold">Início</h1><p className="mt-1 text-muted-foreground">Resumo do seu acervo</p></div>
+      <div className="min-w-0"><h1 className="break-words text-2xl font-semibold">Olá, {user.name}</h1><p className="mt-1 break-all text-muted-foreground">{user.email}</p><p className="mt-2 text-muted-foreground">Resumo do seu acervo</p></div>
       {/* A navegação completa evita a interceptação da rota de cadastro de outra seção. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className={buttonVariants()} href="/itens/novo"><Plus aria-hidden="true" data-icon="inline-start" />Cadastrar item</a>

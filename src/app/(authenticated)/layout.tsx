@@ -14,5 +14,5 @@ export default async function AuthenticatedLayout({
     return children;
   }
 
-  return <AuthenticatedShell userName={session.user.name}>{children}</AuthenticatedShell>;
+  return <AuthenticatedShell>{children}</AuthenticatedShell>;
 }

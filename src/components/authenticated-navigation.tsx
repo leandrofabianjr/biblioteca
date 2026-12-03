@@ -1,17 +1,11 @@
-import { BookOpen, House, UserRound } from "lucide-react";
+import { BookOpen, House } from "lucide-react";
 import Link from "next/link";
 
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 
-type AuthenticatedNavigationProps = {
-  userName: string;
-};
-
-export function AuthenticatedNavigation({
-  userName,
-}: AuthenticatedNavigationProps) {
+export function AuthenticatedNavigation() {
   return (
     <nav
       aria-label="Navegação autenticada"
@@ -27,14 +21,6 @@ export function AuthenticatedNavigation({
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        <Link
-          aria-label={`Abrir perfil de ${userName}`}
-          href="/usuario"
-          className={buttonVariants({ variant: "secondary" })}
-        >
-          <UserRound aria-hidden="true" data-icon="inline-start" />
-          <span className="hidden sm:inline">Perfil</span>
-        </Link>
         <LogoutButton />
       </div>
     </nav>

@@ -5,3 +5,8 @@ export type DashboardTotals = {
   publishers: number;
   locations: number;
 };
+
+export type DashboardUser = {
+  name: string;
+  email: string;
+};

@@ -6,5 +6,5 @@ import { getSession } from "@/lib/session";
 export async function DashboardContent() {
   const session = await getSession();
   if (!session) redirect("/login");
-  return <DashboardScreen totals={await getDashboardTotals(session.user.id)} />;
+  return <DashboardScreen user={{ name: session.user.name, email: session.user.email }} totals={await getDashboardTotals(session.user.id)} />;
 }
