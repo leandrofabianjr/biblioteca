@@ -7,13 +7,13 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { RelationFilter } from "@/components/ui/relation-filter";
-import { itemFormSchema, type ItemFormValues } from "@/dto/item-form";
+import { itemFormSchema, type ItemFormInput, type ItemFormValues } from "@/dto/item-form";
 import { saveItem } from "@/lib/item-mutations";
 import type { RelationOption } from "@/dto/common";
 
-type Props = { authors: RelationOption[]; defaults: ItemFormValues; genres: RelationOption[]; itemUuid?: string; locations: RelationOption[]; publishers: RelationOption[] };
+type Props = { authors: RelationOption[]; defaults: ItemFormInput; genres: RelationOption[]; itemUuid?: string; locations: RelationOption[]; publishers: RelationOption[] };
 export function ItemForm({ itemUuid, ...data }: Props) {
-  const router = useRouter(); const form = useForm<ItemFormValues>({ defaultValues: data.defaults, resolver: zodResolver(itemFormSchema) });
+  const router = useRouter(); const form = useForm<ItemFormInput, unknown, ItemFormValues>({ defaultValues: data.defaults, resolver: zodResolver(itemFormSchema) });
   async function submit(values: ItemFormValues) { await saveItem(values, itemUuid); router.back(); router.refresh(); }
   return <form className="w-full" onSubmit={form.handleSubmit(submit)}><FieldGroup>
     <Controller control={form.control} name="description" render={({ field, fieldState }) => <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor="description">Descrição</FieldLabel><Input {...field} aria-invalid={fieldState.invalid} id="description" />{fieldState.error && <FieldError errors={[fieldState.error]} />}</Field>} />
