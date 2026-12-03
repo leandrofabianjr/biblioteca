@@ -12,6 +12,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { getItemFormData } from "@/lib/item-form-data";
+import { interceptedRouteParam } from "@/lib/intercepted-route";
 import { getSession } from "@/lib/session";
 
 type ItemRouteMode = "create" | "edit" | "view";
@@ -87,7 +88,7 @@ export async function ItemRouteModal({ itemUuid, mode }: ItemRouteScreenProps) {
 
   return (
     <RoutedDialog description={description} title={title}>
-      <ItemRouteContent itemUuid={itemUuid} mode={mode} />
+      <ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} />
     </RoutedDialog>
   );
 }

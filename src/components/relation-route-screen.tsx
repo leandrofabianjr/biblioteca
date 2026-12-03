@@ -7,6 +7,7 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { isRelationResource, relationResources } from "@/dto/relation-resource";
 import type { RelationType } from "@/dto/relation-create";
 import { getRelation } from "@/lib/relation-data";
+import { interceptedRouteParam } from "@/lib/intercepted-route";
 import { getSession } from "@/lib/session";
 
 type RelationRouteParams = { resource: string; id?: string };
@@ -17,8 +18,7 @@ export function RelationRouteEntry({ params, modal = false }: { params: Promise<
 
 async function RelationRouteParamsContent({ params, modal }: { params: Promise<RelationRouteParams>; modal: boolean }) {
   const { resource, id } = await params;
-  // The intercepted segment may include Next.js's internal marker in its parameter.
-  const routeId = modal && id?.startsWith("(.)") ? id.slice(3) : id;
+  const routeId = modal ? interceptedRouteParam(id) : id;
   return <RelationRouteScreen resource={resource} id={routeId} modal={modal} />;
 }
 
