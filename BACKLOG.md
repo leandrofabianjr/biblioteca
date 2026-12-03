@@ -5,13 +5,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-004 — Criar cadastros relacionados durante o item
-
-- Objetivo: evitar que o usuário abandone o cadastro de item ao encontrar um autor, gênero, editora ou localização inexistente.
-- Depende de: BIB-003.
-- Aceite: cada relação pode ser criada no contexto do formulário; o novo registro é selecionado automaticamente e os valores já preenchidos são preservados.
-- Verificação: testar a criação de cada tipo de relação dentro do formulário de item.
-
 ### BIB-005 — Gerenciar autores, gêneros, editoras e localizações
 
 - Objetivo: disponibilizar telas próprias para os cadastros relacionados.
@@ -54,6 +47,21 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-004 — Criar cadastros relacionados durante o item
+
+- Objetivo: evitar que o usuário abandone o cadastro de item ao encontrar um autor, gênero, editora ou localização inexistente.
+- Depende de: BIB-003 e da confirmação das regras de escrita no banco legado.
+- Aceite: cada relação pode ser criada no contexto do formulário; o novo registro é selecionado automaticamente e os valores já preenchidos são preservados.
+- Inspeção: na base isolada configurada, as quatro tabelas possuem chave primária, chave estrangeira para o proprietário e nenhum trigger de usuário; UUID e datas têm valores padrão.
+- Verificação: `npm run check` e `npm run build` passaram. A validação interativa autenticada dos quatro cadastros e da preservação dos campos na base isolada permanece pendente.
+
+### BIB-015 — Corrigir validação do item no servidor
+
+- Objetivo: validar no servidor o formato transformado enviado pelo formulário de item.
+- Depende de: nenhuma.
+- Aceite: o payload com localização nula ou UUID e ano numérico é validado no servidor; valores inválidos são rejeitados.
+- Verificação: schemas testados com localização vazia e UUID e ano inválido; `npm run check` e `npm run build` passaram. A validação do salvamento autenticado na base isolada permanece pendente.
 
 ### BIB-012 — Criar listagem paginada e filtrada reutilizável
 

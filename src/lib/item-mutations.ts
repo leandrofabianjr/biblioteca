@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { author, genre, item, itemAuthors, itemGenres, itemPublishers, location, publisher } from "@/db/schema";
-import { itemFormSchema, type ItemFormValues } from "@/dto/item-form";
+import { itemPayloadSchema, type ItemFormValues } from "@/dto/item-form";
 import { getSession } from "@/lib/session";
 
 async function assertRelations(ownerUuid: string, values: ItemFormValues) {
@@ -23,7 +23,7 @@ async function assertRelations(ownerUuid: string, values: ItemFormValues) {
 export async function saveItem(input: ItemFormValues, itemUuid?: string) {
   const session = await getSession();
   if (!session) throw new Error("Não autorizado.");
-  const values = itemFormSchema.parse(input);
+  const values = itemPayloadSchema.parse(input);
   const ownerUuid = session.user.id;
   await assertRelations(ownerUuid, values);
   const target = itemUuid
