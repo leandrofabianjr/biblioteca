@@ -77,7 +77,7 @@ export function BookSearchScreen({ onCancel, onSelect }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3"><Button disabled={pending} type="submit"><Search aria-hidden="true" data-icon="inline-start" />Buscar livros</Button>
         {/* Logotipo oficial exigido pelas diretrizes de marca do Google Books. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="Powered by Google" src="https://books.google.com/googlebooks/images/poweredby.png" width="62" height="30" className="rounded bg-branding" />
+        <img alt="Powered by Google" src="https://books.google.com/googlebooks/images/poweredby.png" width="62" height="30" className="dark:rounded dark:bg-branding" />
       </div>
     </form>
     {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
