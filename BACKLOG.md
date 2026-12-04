@@ -5,6 +5,31 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
+### BIB-019 — Cadastrar livros com busca no Google Books
+
+- Objetivo: oferecer, além do cadastro manual, um fluxo de busca no Google Books que ajude o usuário a identificar a edição desejada e preencha o formulário de item para revisão antes do salvamento.
+- Depende de: disponibilizar a Books API e `GOOGLE_API_KEY` no ambiente do servidor; preparar e aplicar, em separado, uma alteração não destrutiva no banco para os novos campos. Este repositório não gerencia migrações: definir e revisar o procedimento para uma base isolada e, posteriormente, para produção, preservando os registros existentes.
+- Fluxo:
+  1. A partir da ação de cadastrar item, oferecer escolhas claras para cadastro manual ou busca no Google Books. A busca deve ter uma tela própria, adaptável a celulares e telas maiores, com uma forma simples de voltar ao cadastro manual.
+  2. Permitir buscar por ISBN, título ou autor, inclusive pela combinação de título e autor. Listar resultados progressivamente ou em páginas, sem perder a consulta ao retornar da revisão.
+  3. Apresentar dados suficientes para distinguir edições: capa quando disponível, título e subtítulo, autores, editora, ano ou data de publicação, ISBN e idioma. Exibir indicação clara quando alguma informação ou imagem estiver indisponível; permitir consultar mais detalhes antes da escolha.
+  4. Ao escolher um resultado, abrir o formulário de cadastro preenchido com os dados disponíveis. Todos os valores importados devem poder ser alterados ou removidos; localização continua sendo escolhida pelo usuário. Salvar exige uma ação explícita no formulário. Cancelar, voltar ou apenas selecionar um resultado não cria item nem cadastros relacionados.
+- Dados adicionais opcionais do item:
+  - ISBN, aceitando ISBN-10 ou ISBN-13 e preservando os zeros iniciais; validar e normalizar quando informado, sem exigir que seja único no acervo, pois podem existir vários exemplares da mesma edição.
+  - URL da capa, editável e removível, com indicação visual quando não houver imagem ou o carregamento falhar. Armazenar a referência, não a imagem em si; a disponibilidade da capa depende da origem externa.
+  - Subtítulo, sinopse, idioma, número de páginas e identificador do volume no Google Books, quando disponíveis. Esses campos são opcionais também no cadastro manual e na edição; a sinopse é conteúdo não confiável e deve ser exibida com segurança.
+  - A listagem e o detalhe devem apresentar a capa e os metadados úteis quando disponíveis, mantendo uma boa apresentação para itens antigos sem esses dados.
+- Regras e aceite:
+  - A busca usa os recursos de ISBN, título e autor da [API Google Books](https://developers.google.com/books/docs/v1/using#PerformingSearch); a aplicação consulta o serviço no servidor, sem expor a chave ao navegador ou aos logs, e valida a entrada e a resposta externa. Não exigir outro login Google para a busca pública.
+  - Preservar o vínculo com o usuário autenticado e as regras atuais de CRUD e isolamento. Os novos campos são anuláveis; registros existentes continuam acessíveis e editáveis sem preenchê-los. A alteração de banco não pode excluir nem sobrescrever dados existentes.
+  - Mapear título para a descrição do item e extrair o ano da data de publicação somente quando válido. Se faltar descrição ou ano, manter o campo vazio e pedir que o usuário o informe; não inventar valores nem alterar implicitamente a obrigatoriedade atual.
+  - Sugerir autores, gêneros e editora fornecidos pelo Google, permitindo revisão. Reutilizar relações ativas do proprietário quando houver correspondência inequívoca; em caso de dúvida ou ausência, permitir escolher ou cadastrar explicitamente, sem associar dados de outro usuário. Relações novas necessárias ao item só são persistidas após salvar e junto com o item, de forma atômica.
+  - A API pode devolver informações incompletas, divergentes ou de outra edição: permitir continuar manualmente e apresentar estados de carregamento, nenhum resultado, falha, limite de uso e nova tentativa, sem perder o que foi digitado. Não gravar o ISBN da busca como fato do resultado se a edição retornada não o confirmar.
+  - Validar ISBN, URLs e demais campos no cliente e novamente no servidor; tratar URLs de capa de forma segura e não executar HTML retornado pela API. Consultar as condições de uso e atribuição do Google Books antes de implementar a exibição e o armazenamento dos dados externos.
+  - A busca, os resultados e a revisão devem ser acessíveis por teclado e leitor de tela, funcionar nos temas claro e escuro e em larguras estreitas, intermediárias e largas, sem cortes nem rolagem horizontal.
+- Verificação: testar buscas por cada critério e suas combinações, várias edições, paginação, ausência de dados ou capa, erros e limite da API; testar revisão, edição, cancelamento e salvamento explícito, inclusive criação de relações e rollback em caso de falha. Validar cadastro manual e edição de itens antigos, múltiplos exemplares com o mesmo ISBN, isolamento entre usuários e migração não destrutiva em base isolada; conferir responsividade, acessibilidade, `npm run check` e `npm run build`.
+- Referência: os campos disponíveis, incluindo identificadores, imagens, idioma e número de páginas, estão documentados no [recurso Volume](https://developers.google.com/books/docs/v1/reference/volumes).
+
 ### BIB-018 — Auditar relações históricas indisponíveis
 
 - Objetivo: identificar e tratar vínculos históricos de itens ativos com relações excluídas ou de outro proprietário, sem descartar dados.
