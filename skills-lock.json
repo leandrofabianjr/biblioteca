@@ -1,5 +1,19 @@
 {
   "skills": {
+    "shadcn": {
+      "commit": "4057453399be6b9737a1645da46a78acc415c93a",
+      "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "eceaaca451febd5d6928f7edde90809ad20d7831",
+      "computedHash": "15fa9aa7526179a10f6b60bf0ae0c1ee91801e2e943c6d0fa3d7fa2621dfe847",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
     "vercel-react-best-practices": {
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
