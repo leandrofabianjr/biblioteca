@@ -51,11 +51,12 @@ export async function ItemListScreen({
   ].filter((filter): filter is string => filter !== undefined);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 sm:p-6">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-muted-foreground">Acervo</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Itens</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Consulte e organize os itens da sua biblioteca.</p>
         </div>
         <Link className={buttonVariants()} href="/itens/novo">
           <Plus aria-hidden="true" data-icon="inline-start" />
@@ -131,7 +132,7 @@ export async function ItemListScreen({
         emptyDescription="Altere os filtros ou cadastre o primeiro item do acervo."
         emptyTitle="Nenhum item encontrado"
         getItemKey={(entry) => entry.uuid}
-        itemsClassName="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+        itemsClassName="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         pagination={result}
         pathname="/itens"
         renderItem={(entry) => <ItemListCard item={entry} />}

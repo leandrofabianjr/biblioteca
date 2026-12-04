@@ -97,7 +97,7 @@ export function ListFilters({
   const formKey = `${searchDefaultValue}:${appliedFilters.join("|")}:${resetVersion}`;
 
   return (
-    <form key={formKey} className="space-y-3" onSubmit={handleSubmit} ref={formRef}>
+    <form key={formKey} className="space-y-3 rounded-xl bg-card p-4" onSubmit={handleSubmit} ref={formRef}>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
           aria-label={searchPlaceholder}
@@ -114,7 +114,7 @@ export function ListFilters({
           Limpar filtros
         </Button>
       </div>
-      {children ? <Accordion className="border-0 bg-card">
+      {children ? <Accordion className="border-0 bg-muted">
         <AccordionItem value="advanced-filters">
           <AccordionTrigger>
             <span className="flex min-w-0 flex-1 items-center gap-2">

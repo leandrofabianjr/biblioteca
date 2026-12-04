@@ -1,83 +1,25 @@
-import { BookOpen, Pencil } from "lucide-react";
+import { BookOpen, MapPin, Pencil } from "lucide-react";
 import Link from "next/link";
 
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import type { ItemListEntry } from "@/dto/item-list";
 
-type ItemListCardProps = {
-  item: ItemListEntry;
-};
-
-type ItemListCardSectionProps = {
-  label: string;
-  values: string[];
-};
-
-function ItemListCardSection({ label, values }: ItemListCardSectionProps) {
-  if (values.length === 0) {
-    return null;
-  }
-
-  return (
-    <div>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="mt-1">{values.join(", ")}</dd>
-    </div>
-  );
+function ItemListCardSection({ label, values }: { label: string; values: string[] }) {
+  if (values.length === 0) return null;
+  return <div className="min-w-0"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-sm">{values.join(", ")}</dd></div>;
 }
 
-export function ItemListCard({ item }: ItemListCardProps) {
-  const updatedAt = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "medium",
-  }).format(new Date(item.updatedAt));
+export function ItemListCard({ item }: { item: ItemListEntry }) {
+  const updatedAt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(new Date(item.updatedAt));
 
-  return (
-    <Card size="sm">
-      <CardContent>
-        <div className="flex gap-3">
-          <div className="w-20 shrink-0 sm:w-24">
-            <AspectRatio
-              className="flex items-center justify-center rounded-md bg-muted text-muted-foreground"
-              ratio={2 / 3}
-            >
-              <BookOpen aria-hidden="true" className="size-6" />
-              <span className="sr-only">Capa indisponível</span>
-            </AspectRatio>
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="truncate text-sm font-medium"><Link className="underline-offset-4 hover:underline focus-visible:underline" href={`/itens/${item.uuid}`}>{item.description}</Link></h2>
-                <p className="mt-1 text-xs/relaxed text-muted-foreground">
-                  {item.year}
-                  {item.location ? ` · ${item.location}` : " · Sem localização"}
-                </p>
-              </div>
-              <Link
-                aria-label={`Editar ${item.description}`}
-                className={buttonVariants({ size: "icon", variant: "outline" })}
-                href={`/itens/${item.uuid}/editar`}
-                title={`Editar ${item.description}`}
-              >
-                <Pencil aria-hidden="true" />
-              </Link>
-            </div>
-            <dl className="grid gap-2 text-xs/relaxed sm:grid-cols-2">
-              <ItemListCardSection label="Autores" values={item.authors} />
-              <ItemListCardSection label="Gêneros" values={item.genres} />
-              <ItemListCardSection label="Editoras" values={item.publishers} />
-            </dl>
-            <p className="text-xs/relaxed text-muted-foreground">
-              Atualizado em {updatedAt}
-            </p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  return <Card size="sm" className="h-full"><CardContent className="flex h-full flex-col gap-4">
+    <div className="flex items-start gap-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><BookOpen aria-hidden="true" className="size-5" /></span>
+      <div className="min-w-0 flex-1"><h2 className="break-words font-semibold leading-snug"><Link className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href={`/itens/${item.uuid}`}>{item.description}</Link></h2><p className="mt-1 text-sm text-muted-foreground">{item.year}</p></div>
+      <Link aria-label={`Editar ${item.description}`} className={buttonVariants({ size: "icon", variant: "ghost" })} href={`/itens/${item.uuid}/editar`} title={`Editar ${item.description}`}><Pencil aria-hidden="true" /></Link>
+    </div>
+    <dl className="grid gap-3 sm:grid-cols-2"><ItemListCardSection label="Autores" values={item.authors} /><ItemListCardSection label="Gêneros" values={item.genres} /><ItemListCardSection label="Editoras" values={item.publishers} /></dl>
+    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-3 text-xs text-muted-foreground"><span className="flex min-w-0 items-center gap-1"><MapPin aria-hidden="true" className="size-3.5 shrink-0" /><span className="break-words">{item.location || "Sem localização"}</span></span><span>Atualizado em {updatedAt}</span></div>
+  </CardContent></Card>;
 }

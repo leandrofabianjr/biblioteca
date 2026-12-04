@@ -42,7 +42,8 @@ export function PaginatedList<T>({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground" role="status">{pagination.total.toLocaleString("pt-BR")} {pagination.total === 1 ? "resultado" : "resultados"}</p>
       <div className={cn(itemsClassName)}>
         {pagination.items.map((item) => (
           <div key={getItemKey(item)}>{renderItem(item)}</div>
