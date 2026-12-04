@@ -29,12 +29,12 @@ export function RoutedDialog({ children, description, title }: RoutedDialogProps
       }}
       open
     >
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        {children}
+        <div className="min-h-0 overflow-y-auto">{children}</div>
       </DialogContent>
     </Dialog>
   );

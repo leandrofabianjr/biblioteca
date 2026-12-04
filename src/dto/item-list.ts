@@ -30,6 +30,8 @@ export type ItemListQuery = z.output<typeof itemListQuerySchema>;
 export type ItemListEntry = {
   authors: string[];
   description: string;
+  coverUrl: string | null;
+  googleBooksVolumeId: string | null;
   genres: string[];
   location: string | null;
   publishers: string[];

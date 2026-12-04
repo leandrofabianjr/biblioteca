@@ -5,4 +5,11 @@ export type ItemDetail = {
   authors: string[];
   genres: string[];
   publishers: string[];
+  isbn: string | null;
+  coverUrl: string | null;
+  subtitle: string | null;
+  synopsis: string | null;
+  language: string | null;
+  pageCount: number | null;
+  googleBooksVolumeId: string | null;
 };

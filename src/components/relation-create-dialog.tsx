@@ -9,7 +9,6 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { RelationOption } from "@/dto/common";
 import { relationCreateSchema, type RelationCreateInput, type RelationType } from "@/dto/relation-create";
-import { createRelation } from "@/lib/relation-mutations";
 
 type Props = { type: RelationType; label: string; onCreated: (option: RelationOption) => void };
 
@@ -20,8 +19,7 @@ export function RelationCreateDialog({ type, label, onCreated }: Props) {
 
   async function submit(values: RelationCreateInput) {
     try {
-      const option = await createRelation(type, values);
-      if (!option) throw new Error("Registro não retornado.");
+      const option = { id: crypto.randomUUID(), label: values.label };
       onCreated(option);
       form.reset();
       setOpen(false);

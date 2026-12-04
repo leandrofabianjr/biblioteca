@@ -205,6 +205,8 @@ export async function getItemList(
   const rows = await db
     .select({
       description: item.description,
+      coverUrl: item.coverUrl,
+      googleBooksVolumeId: item.googleBooksVolumeId,
       location: location.description,
       updatedAt: item.updatedAt,
       uuid: item.uuid,
@@ -282,6 +284,8 @@ export async function getItemList(
   const entries = rows.map((row) => ({
     authors: authorsByItem.get(row.uuid) ?? [],
     description: row.description,
+    coverUrl: row.coverUrl,
+    googleBooksVolumeId: row.googleBooksVolumeId,
     genres: genresByItem.get(row.uuid) ?? [],
     location: row.location,
     publishers: publishersByItem.get(row.uuid) ?? [],

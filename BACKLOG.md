@@ -3,7 +3,30 @@
 Estados: A fazer, Em andamento, Bloqueadas, Concluídas.
 A ordem das tarefas em cada estado indica a prioridade.
 
+## Em andamento
+
+Nenhuma tarefa no momento.
+
 ## A fazer
+
+### BIB-018 — Auditar relações históricas indisponíveis
+
+- Objetivo: identificar e tratar vínculos históricos de itens ativos com relações excluídas ou de outro proprietário, sem descartar dados.
+- Depende de: confirmação das regras para reconciliar cada caso e validação em uma base isolada antes de qualquer alteração.
+- Aceite: existe um diagnóstico seguro para o banco de destino e uma forma revisável de reconciliar os registros conforme as regras aprovadas.
+- Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros indisponíveis; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. A edição preserva esses vínculos sem expô-los ao cliente.
+
+## Bloqueadas
+
+Nenhuma tarefa no momento.
+
+## Concluídas
+
+### BIB-020 — Preparar banco de produção para os metadados de livros
+
+- Objetivo: disponibilizar em produção as colunas opcionais necessárias à BIB-019, preservando todos os registros existentes.
+- Depende de: confirmação do banco de destino, backup restaurável recente e revisão da proposta de banco.
+- Aceite: a alteração é aplicada separadamente e verificada em produção; os dados existentes permanecem íntegros; a implantação da aplicação ocorre somente após verificar a compatibilidade do esquema.
 
 ### BIB-019 — Cadastrar livros com busca no Google Books
 
@@ -29,21 +52,8 @@ A ordem das tarefas em cada estado indica a prioridade.
   - A busca, os resultados e a revisão devem ser acessíveis por teclado e leitor de tela, funcionar nos temas claro e escuro e em larguras estreitas, intermediárias e largas, sem cortes nem rolagem horizontal.
 - Verificação: testar buscas por cada critério e suas combinações, várias edições, paginação, ausência de dados ou capa, erros e limite da API; testar revisão, edição, cancelamento e salvamento explícito, inclusive criação de relações e rollback em caso de falha. Validar cadastro manual e edição de itens antigos, múltiplos exemplares com o mesmo ISBN, isolamento entre usuários e migração não destrutiva em base isolada; conferir responsividade, acessibilidade, `npm run check` e `npm run build`.
 - Referência: os campos disponíveis, incluindo identificadores, imagens, idioma e número de páginas, estão documentados no [recurso Volume](https://developers.google.com/books/docs/v1/reference/volumes).
-
-### BIB-018 — Auditar relações históricas indisponíveis
-
-- Objetivo: identificar e tratar vínculos históricos de itens ativos com relações excluídas ou de outro proprietário, sem descartar dados.
-- Depende de: confirmação das regras para reconciliar cada caso e validação em uma base isolada antes de qualquer alteração.
-- Aceite: existe um diagnóstico seguro para o banco de destino e uma forma revisável de reconciliar os registros conforme as regras aprovadas.
-- Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros indisponíveis; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. A edição preserva esses vínculos sem expô-los ao cliente.
-
-## Em andamento
-
-## Bloqueadas
-
-Nenhuma tarefa no momento.
-
-## Concluídas
+- Banco: o usuário confirmou possuir autorização para armazenar os dados importados e autorizou a alteração na base isolada após confirmar backup restaurável. As novas colunas foram adicionadas e verificadas; a contagem de 772 itens foi preservada. A [proposta de banco](docs/bib-019-proposta-banco.md) deverá ser aplicada separadamente em produção antes da implantação, conforme BIB-020.
+- Verificação: a API respondeu a consultas reais por ISBN, título, autor, título com autor, segunda página e resultado vazio; testes de critérios, validação dos campos, limite e indisponibilidade do serviço passaram. Com usuários temporários na base isolada, foram verificados busca por ISBN, paginação, resultado vazio, erro recuperável com preservação dos termos, ausência de gravação ao selecionar, capa e ISBN salvos, autor criado somente ao salvar, reversão em caso de relação inválida, edição preservando capa, edição de item antigo sem metadados, cadastro manual com ISBN repetido, isolamento de listagem e detalhe e redirecionamento anônimo. No navegador foram conferidos nomes acessíveis, navegação inicial por teclado, tema escuro e ausência de rolagem horizontal em 320, 390, 768 e 1440 pixels. Dados temporários removidos. `npm run check` e `npm run build` passaram. Não foi realizada uma auditoria completa com leitor de tela.
 
 ### BIB-009 — Integrar dados do perfil ao dashboard
 

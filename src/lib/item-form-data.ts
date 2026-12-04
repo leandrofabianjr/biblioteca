@@ -11,7 +11,7 @@ export async function getItemFormData(ownerUuid: string, itemUuid?: string) {
     db.select({ id: location.uuid, label: location.description }).from(location).where(and(eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt))),
     db.select({ id: publisher.uuid, label: publisher.name }).from(publisher).where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))),
   ]);
-  const defaults: ItemFormInput = { authorIds: [], description: "", genreIds: [], locationUuid: "", publisherIds: [], year: String(new Date().getFullYear()) };
+  const defaults: ItemFormInput = { authorIds: [], description: "", genreIds: [], locationUuid: "", publisherIds: [], year: String(new Date().getFullYear()), isbn: "", coverUrl: "", subtitle: "", synopsis: "", language: "", pageCount: "", googleBooksVolumeId: "", newRelations: [] };
   if (!itemUuid) return { authors, defaults, genres, locations, publishers };
   const existing = (await db.select().from(item).where(and(eq(item.uuid, itemUuid), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).limit(1))[0];
   if (!existing) return null;
@@ -21,5 +21,5 @@ export async function getItemFormData(ownerUuid: string, itemUuid?: string) {
     db.select({ id: itemPublishers.publisherUuid }).from(itemPublishers).innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid)).where(and(eq(itemPublishers.itemUuid, itemUuid), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))),
   ]);
   const hasUnavailableLocation = existing.locationUuid !== null && !locations.some((option) => option.id === existing.locationUuid);
-  return { authors, defaults: { authorIds: itemAuthorsRows.map((row) => row.id), description: existing.description, genreIds: itemGenresRows.map((row) => row.id), locationUuid: hasUnavailableLocation ? "" : existing.locationUuid ?? "", publisherIds: itemPublishersRows.map((row) => row.id), year: String(existing.year) }, genres, hasUnavailableLocation, locations, publishers };
+  return { authors, defaults: { authorIds: itemAuthorsRows.map((row) => row.id), description: existing.description, genreIds: itemGenresRows.map((row) => row.id), locationUuid: hasUnavailableLocation ? "" : existing.locationUuid ?? "", publisherIds: itemPublishersRows.map((row) => row.id), year: String(existing.year), isbn: existing.isbn ?? "", coverUrl: existing.coverUrl ?? "", subtitle: existing.subtitle ?? "", synopsis: existing.synopsis ?? "", language: existing.language ?? "", pageCount: existing.pageCount === null ? "" : String(existing.pageCount), googleBooksVolumeId: existing.googleBooksVolumeId ?? "", newRelations: [] }, genres, hasUnavailableLocation, locations, publishers };
 }

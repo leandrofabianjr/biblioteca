@@ -19,6 +19,17 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
   const ownerUuid = session.user.id;
   const target = existingUuid ?? crypto.randomUUID();
   await withDatabaseTransaction(async (tx) => {
+    const pendingIds = new Set<string>();
+    for (const relation of values.newRelations) {
+      if (pendingIds.has(relation.id)) throw new Error("Relação duplicada.");
+      pendingIds.add(relation.id);
+      const selected = relation.type === "author" ? values.authorIds.includes(relation.id) : relation.type === "genre" ? values.genreIds.includes(relation.id) : relation.type === "publisher" ? values.publisherIds.includes(relation.id) : values.locationUuid === relation.id;
+      if (!selected) continue;
+      if (relation.type === "author") await tx.insert(author).values({ uuid: relation.id, ownerUuid, name: relation.label });
+      else if (relation.type === "genre") await tx.insert(genre).values({ uuid: relation.id, ownerUuid, description: relation.label });
+      else if (relation.type === "publisher") await tx.insert(publisher).values({ uuid: relation.id, ownerUuid, name: relation.label });
+      else await tx.insert(location).values({ uuid: relation.id, ownerUuid, description: relation.label });
+    }
     let locationForWrite = values.locationUuid;
     if (existingUuid) {
       const [existing] = await tx.select({ uuid: item.uuid, locationUuid: item.locationUuid }).from(item)
@@ -43,7 +54,7 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
       throw new Error("Uma das relações selecionadas não está disponível.");
     }
     if (existingUuid) {
-      const updated = await tx.update(item).set({ description: values.description, year: values.year, locationUuid: locationForWrite, updatedAt: new Date().toISOString() })
+      const updated = await tx.update(item).set({ description: values.description, year: values.year, locationUuid: locationForWrite, isbn: values.isbn, coverUrl: values.coverUrl, subtitle: values.subtitle, synopsis: values.synopsis, language: values.language, pageCount: values.pageCount, googleBooksVolumeId: values.googleBooksVolumeId, updatedAt: new Date().toISOString() })
         .where(and(eq(item.uuid, target), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).returning({ uuid: item.uuid });
       if (!updated.length) throw new Error("Item não encontrado.");
       // Vínculos históricos indisponíveis não são enviados ao cliente e permanecem intactos.
@@ -51,12 +62,13 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
       await tx.delete(itemGenres).where(and(eq(itemGenres.itemUuid, target), inArray(itemGenres.genreUuid, tx.select({ uuid: genre.uuid }).from(genre).where(and(eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))))));
       await tx.delete(itemPublishers).where(and(eq(itemPublishers.itemUuid, target), inArray(itemPublishers.publisherUuid, tx.select({ uuid: publisher.uuid }).from(publisher).where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))))));
     } else {
-      await tx.insert(item).values({ uuid: target, ownerUuid, description: values.description, year: values.year, locationUuid: values.locationUuid });
+      await tx.insert(item).values({ uuid: target, ownerUuid, description: values.description, year: values.year, locationUuid: values.locationUuid, isbn: values.isbn, coverUrl: values.coverUrl, subtitle: values.subtitle, synopsis: values.synopsis, language: values.language, pageCount: values.pageCount, googleBooksVolumeId: values.googleBooksVolumeId });
     }
     if (values.authorIds.length) await tx.insert(itemAuthors).values(values.authorIds.map((authorUuid) => ({ itemUuid: target, authorUuid })));
     if (values.genreIds.length) await tx.insert(itemGenres).values(values.genreIds.map((genreUuid) => ({ itemUuid: target, genreUuid })));
     if (values.publisherIds.length) await tx.insert(itemPublishers).values(values.publisherIds.map((publisherUuid) => ({ itemUuid: target, publisherUuid })));
   });
   revalidatePath("/itens");
+  for (const path of ["/autores", "/generos", "/editoras", "/localizacoes"]) revalidatePath(path);
   return { uuid: target };
 }

@@ -6,7 +6,7 @@ import { author, genre, item, itemAuthors, itemGenres, itemPublishers, location,
 import type { ItemDetail } from "@/dto/item-detail";
 
 export async function getItemDetail(ownerUuid: string, itemUuid: string): Promise<ItemDetail | null> {
-  const [record] = await db.select({ description: item.description, year: item.year, location: location.description })
+  const [record] = await db.select({ description: item.description, year: item.year, location: location.description, isbn: item.isbn, coverUrl: item.coverUrl, subtitle: item.subtitle, synopsis: item.synopsis, language: item.language, pageCount: item.pageCount, googleBooksVolumeId: item.googleBooksVolumeId })
     .from(item)
     .leftJoin(location, and(eq(item.locationUuid, location.uuid), eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt)))
     .where(and(eq(item.uuid, itemUuid), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt)))

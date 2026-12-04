@@ -81,6 +81,13 @@ export const item = pgTable("item", {
 	description: varchar().notNull(),
 	year: integer().notNull(),
 	locationUuid: uuid(),
+	isbn: varchar({ length: 13 }),
+	coverUrl: text("cover_url"),
+	subtitle: text(),
+	synopsis: text(),
+	language: varchar({ length: 16 }),
+	pageCount: integer("page_count"),
+	googleBooksVolumeId: text("google_books_volume_id"),
 }, (table) => [
 	foreignKey({
 			columns: [table.ownerUuid],

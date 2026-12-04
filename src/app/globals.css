@@ -21,6 +21,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-branding: var(--branding);
   --color-overlay: var(--overlay);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -68,6 +69,7 @@
   --input: oklch(0.86 0.025 245);
   --ring: oklch(0.52 0.105 250);
   --overlay: oklch(0.18 0.03 250 / 65%);
+  --branding: oklch(1 0 0);
   --chart-1: oklch(0.785 0.115 274.713);
   --chart-2: oklch(0.585 0.233 277.117);
   --chart-3: oklch(0.511 0.262 276.966);
@@ -104,6 +106,7 @@
   --input: oklch(0.4 0.03 250);
   --ring: oklch(0.75 0.075 245);
   --overlay: oklch(0.08 0.02 250 / 75%);
+  --branding: oklch(1 0 0);
   --chart-1: oklch(0.785 0.115 274.713);
   --chart-2: oklch(0.585 0.233 277.117);
   --chart-3: oklch(0.511 0.262 276.966);
