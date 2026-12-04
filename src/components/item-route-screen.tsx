@@ -51,7 +51,7 @@ const routeDetails = {
   },
 } as const;
 
-async function ItemRouteContent({ itemUuid, mode }: ItemRouteScreenProps) {
+async function ItemRouteContent({ itemUuid, mode, modal = false }: ItemRouteScreenProps & { modal?: boolean }) {
   if (itemUuid !== undefined && !z.uuid().safeParse(itemUuid).success) notFound();
   const session = await getSession();
   if (!session) notFound();
@@ -63,7 +63,7 @@ async function ItemRouteContent({ itemUuid, mode }: ItemRouteScreenProps) {
   }
   const data = await getItemFormData(session.user.id, itemUuid);
   if (!data) notFound();
-  return <ItemForm itemUuid={itemUuid} {...data} />;
+  return <ItemForm itemUuid={itemUuid} modal={modal} {...data} />;
 }
 
 export async function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) {
@@ -86,7 +86,7 @@ export async function ItemRouteModal({ itemUuid, mode }: ItemRouteScreenProps) {
 
   return (
     <RoutedDialog description={description} title={title}>
-      <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} /></Suspense>
+      <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} modal /></Suspense>
     </RoutedDialog>
   );
 }

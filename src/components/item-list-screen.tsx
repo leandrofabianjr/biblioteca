@@ -52,7 +52,7 @@ export async function ItemListScreen({
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 sm:p-6">
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-muted-foreground">Acervo</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Itens</h1>

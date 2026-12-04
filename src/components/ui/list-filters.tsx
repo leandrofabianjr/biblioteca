@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -32,6 +32,7 @@ export function ListFilters({
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [resetVersion, setResetVersion] = useState(0);
 
   useEffect(() => {
     return () => {
@@ -87,18 +88,20 @@ export function ListFilters({
       clearTimeout(searchTimeoutRef.current);
     }
 
+    setResetVersion((version) => version + 1);
     startTransition(() => {
       router.replace(pathname, { scroll: false });
     });
   }
 
-  const formKey = `${searchDefaultValue}:${appliedFilters.join("|")}`;
+  const formKey = `${searchDefaultValue}:${appliedFilters.join("|")}:${resetVersion}`;
 
   return (
     <form key={formKey} className="space-y-3" onSubmit={handleSubmit} ref={formRef}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <SearchInput
-          className="flex-1"
+          aria-label={searchPlaceholder}
+          className="min-w-0 basis-full sm:flex-1"
           defaultValue={searchDefaultValue}
           name="search"
           onChange={handleSearchChange}
@@ -111,7 +114,7 @@ export function ListFilters({
           Limpar filtros
         </Button>
       </div>
-      <Accordion className="border-0 bg-card">
+      {children ? <Accordion className="border-0 bg-card">
         <AccordionItem value="advanced-filters">
           <AccordionTrigger>
             <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -132,7 +135,7 @@ export function ListFilters({
             </FieldSet>
           </AccordionContent>
         </AccordionItem>
-      </Accordion>
+      </Accordion> : null}
     </form>
   );
 }
