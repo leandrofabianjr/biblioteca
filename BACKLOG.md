@@ -9,6 +9,46 @@ Nenhuma tarefa no momento.
 
 ## A fazer
 
+### BIB-021 — Definir o modelo e a transição para bibliotecas compartilhadas
+
+- Objetivo: especificar bibliotecas, seus itens e compartilhamentos, preservando os dados existentes e definindo uma transição segura para o banco e a aplicação.
+- Regras confirmadas: cada usuário tem uma biblioteca inicial chamada `Biblioteca de <usuário>` e pode criar outras; cada item pertence obrigatoriamente a uma única biblioteca e não pode ser transferido. Os locais pertencem a uma biblioteca e são compartilhados junto com ela; um item pode ter um local opcional, pertencente à mesma biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais. O proprietário pode compartilhar a biblioteca por e-mail, inclusive com alguém que ainda não possui conta; o acesso é concedido sem confirmação ao usuário autenticado com o e-mail correspondente. O compartilhamento registra e-mail e data de criação.
+- Regras confirmadas para itens: todos com acesso à biblioteca podem ver seus itens, inclusive os criados depois do compartilhamento. Somente quem cadastrou um item pode editá-lo ou removê-lo, inclusive quando ele estiver em biblioteca de outra pessoa.
+- Aceite: as regras pendentes das BIB-022 a BIB-025 estão decididas e documentadas; existe proposta revisável para criar bibliotecas padrão e vincular itens existentes, incluindo registros excluídos logicamente e casos sem proprietário válido, sem perda de dados. A proposta cobre implantação, compatibilidade, concorrência, validação em base isolada e recuperação. Alterações no banco são executadas separadamente, conforme as regras do repositório.
+
+### BIB-022 — Gerenciar bibliotecas e compartilhamentos
+
+- Objetivo: permitir criar bibliotecas, consultar as próprias e as compartilhadas e gerenciar compartilhamentos.
+- Depende de: BIB-021 e preparação do banco.
+- Aceite: a tela mostra cada biblioteca acessível e seu proprietário, com link para a listagem de itens filtrada. Somente o proprietário gerencia compartilhamentos por e-mail e consulta os existentes; o registro contém e-mail e data de criação e pode existir antes da conta. Não há confirmação: o acesso vale ao autenticar com o e-mail correspondente. O proprietário pode revogar o acesso; os itens criados pelo participante permanecem na biblioteca, e ele perde acesso e permissão de edição enquanto não tiver acesso novamente. Impedir a exclusão de biblioteca enquanto houver itens ou locais. Validar identidade e permissões no servidor.
+- Decisões pendentes: renomeação de bibliotecas; tratamento dos compartilhamentos ao excluir a biblioteca; compartilhamentos duplicados e normalização de e-mail; comportamento se o e-mail da conta mudar; possibilidade de o participante sair da biblioteca.
+
+### BIB-023 — Adaptar itens e autorização às bibliotecas
+
+- Objetivo: permitir associar itens a bibliotecas acessíveis e mostrar o acervo compartilhado respeitando a autoria do cadastro.
+- Depende de: BIB-021, BIB-022 e preparação do banco.
+- Aceite: o cadastro exige exatamente uma biblioteca acessível e o item permanece nessa biblioteca; não há transferência. O local opcional deve pertencer a ela. A listagem reúne itens de bibliotecas acessíveis e oferece filtro de bibliotecas na URL. Itens novos ficam visíveis a todos que têm acesso à biblioteca. Somente o usuário que cadastrou o item pode editá-lo ou removê-lo enquanto tiver acesso à biblioteca, com validação no servidor em todas as entradas, inclusive URL direta. Adaptar detalhe, filtros, dashboard, busca Google Books e tratamento de relações históricas; verificar acesso, paginação, isolamento e concorrência em base isolada.
+
+### BIB-024 — Tornar autores, gêneros e editoras globais
+
+- Objetivo: permitir que todos os usuários listem e criem autores, gêneros e editoras, sem vínculo desses cadastros com um usuário específico.
+- Depende de: BIB-021 e preparação do banco.
+- Aceite: os cadastros existentes e seus vínculos são preservados na transição; registrar quem criou cada cadastro, sem tornar o catálogo privado. Uma tabela de usuários especiais referencia o usuário e registra seu tipo; inicialmente existe apenas o tipo `ADM`. A concessão e a revogação desse tipo, inclusive para o primeiro administrador, são feitas diretamente no banco. Somente usuário com tipo `ADM` pode editar ou excluir autores, gêneros e editoras. As opções do formulário, filtros e busca Google Books usam o catálogo global. A criação evita registros duplicados conforme regra aprovada, inclusive sob concorrência. A autorização e o comportamento dos cadastros globais são validados no servidor.
+- Decisões pendentes: como tratar autoria histórica indisponível, identificar duplicatas e reconciliar vínculos históricos da BIB-018 sem perda de dados.
+
+### BIB-025 — Substituir localização por locais hierárquicos
+
+- Objetivo: criar locais como estantes, prateleiras e caixas, que podem estar dentro de outros locais, para alocar livros; substituir o cadastro atual de localização.
+- Depende de: BIB-021 e preparação do banco.
+- Aceite: cada local pertence a uma biblioteca, é acessível a quem tem acesso a ela e pode ter um local pai da mesma biblioteca; a hierarquia impede ciclos. Cada item pode ter um local atual opcional, pertencente à sua biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais, com autorização validada no servidor; a exclusão é impedida enquanto houver vínculo atual com item, inclusive removido logicamente, ou locais filhos. Vínculos históricos encerrados são preservados e não impedem a exclusão lógica do local. Locais e vínculos item-local usam exclusão lógica; cada movimentação registra sua data e preserva o histórico, sem perder o local anterior, inclusive ao retirar a alocação. Operações concorrentes não podem gerar mais de um local atual. A transição das localizações existentes e seus vínculos é revisável e preserva os dados. Adaptar formulário, consultas, filtros, dashboard e gerenciamento de cadastros.
+- Decisões pendentes: como apresentar o histórico e tratar datas desconhecidas na transição; correspondência entre localizações existentes e a nova hierarquia, incluindo itens sem localização; se locais filhos removidos logicamente impedem a exclusão.
+
+### BIB-026 — Administrar cadastros globais duplicados
+
+- Objetivo: disponibilizar futuramente uma tela administrativa para identificar e tratar autores, gêneros e editoras duplicados, preservando os vínculos com itens e o histórico de autoria.
+- Depende de: BIB-024 e definição das permissões administrativas para tratamento de duplicatas.
+- Aceite: as regras de identificação, revisão e resolução de duplicatas são aprovadas antes da implementação; a operação preserva os dados e vínculos, é validada no servidor e testada em base isolada.
+
 ### BIB-018 — Auditar relações históricas indisponíveis
 
 - Objetivo: identificar e tratar vínculos históricos de itens ativos com relações excluídas ou de outro proprietário, sem descartar dados.
