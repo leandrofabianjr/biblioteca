@@ -13,7 +13,8 @@ import { getSession } from "@/lib/session";
 type RelationRouteParams = { resource: string; id?: string };
 
 export function RelationRouteEntry({ params, modal = false }: { params: Promise<RelationRouteParams>; modal?: boolean }) {
-  return <Suspense fallback={<LoadingState label="Carregando formulário..." />}><RelationRouteParamsContent params={params} modal={modal} /></Suspense>;
+  const loading = <LoadingState label="Carregando formulário..." variant={modal ? "inline" : "page"} />;
+  return <Suspense fallback={modal ? <RoutedDialog title="Carregando formulário" description="Aguarde enquanto preparamos os dados.">{loading}</RoutedDialog> : loading}><RelationRouteParamsContent params={params} modal={modal} /></Suspense>;
 }
 
 async function RelationRouteParamsContent({ params, modal }: { params: Promise<RelationRouteParams>; modal: boolean }) {
@@ -27,7 +28,7 @@ export function RelationRouteScreen({ resource, id, modal = false }: { resource:
   const config = relationResources[resource];
   const title = `${id ? "Editar" : "Cadastrar"} ${config.singular}`;
   const description = `Informe o nome para ${config.singular}.`;
-  const form = <Suspense fallback={<LoadingState label="Carregando formulário..." />}><RelationRouteForm type={config.type} resource={resource} id={id} modal={modal} /></Suspense>;
+  const form = <Suspense fallback={<LoadingState label="Carregando formulário..." variant="inline" />}><RelationRouteForm type={config.type} resource={resource} id={id} modal={modal} /></Suspense>;
   if (modal) return <RoutedDialog title={title} description={description}>{form}</RoutedDialog>;
   return <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6"><header><h1 className="text-2xl font-semibold">{title}</h1><p className="text-muted-foreground">{description}</p></header>{form}</main>;
 }

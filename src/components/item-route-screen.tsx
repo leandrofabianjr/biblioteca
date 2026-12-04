@@ -25,7 +25,8 @@ type ItemRouteEntryProps = {
 };
 
 export function ItemRouteEntry({ params, mode, modal = false }: ItemRouteEntryProps) {
-  return <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteParamsContent params={params} mode={mode} modal={modal} /></Suspense>;
+  const loading = <LoadingState label="Carregando item..." variant={modal ? "inline" : "page"} />;
+  return <Suspense fallback={modal ? <RoutedDialog title="Carregando item" description="Aguarde enquanto preparamos os dados.">{loading}</RoutedDialog> : loading}><ItemRouteParamsContent params={params} mode={mode} modal={modal} /></Suspense>;
 }
 
 async function ItemRouteParamsContent({ params, mode, modal }: ItemRouteEntryProps) {
@@ -76,7 +77,7 @@ export async function ItemRouteScreen({ itemUuid, mode }: ItemRouteScreenProps) 
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{description}</p>
       </header>
-      <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteContent itemUuid={itemUuid} mode={mode} /></Suspense>
+      <Suspense fallback={<LoadingState label="Carregando item..." variant="inline" />}><ItemRouteContent itemUuid={itemUuid} mode={mode} /></Suspense>
     </main>
   );
 }
@@ -86,7 +87,7 @@ export async function ItemRouteModal({ itemUuid, mode }: ItemRouteScreenProps) {
 
   return (
     <RoutedDialog description={description} title={title}>
-      <Suspense fallback={<LoadingState label="Carregando item..." />}><ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} modal /></Suspense>
+      <Suspense fallback={<LoadingState label="Carregando item..." variant="inline" />}><ItemRouteContent itemUuid={interceptedRouteParam(itemUuid)} mode={mode} modal /></Suspense>
     </RoutedDialog>
   );
 }
