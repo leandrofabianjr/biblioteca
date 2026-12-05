@@ -19,7 +19,7 @@ export function ItemListCard({ item }: { item: ItemListEntry }) {
     <div className="flex items-start gap-3">
       <BookCover key={item.coverUrl} src={item.coverUrl} />
       <div className="min-w-0 flex-1"><h2 className="break-words font-semibold leading-snug"><Link className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href={`/itens/${item.uuid}`}>{item.description}</Link></h2><p className="mt-1 text-sm text-muted-foreground">{item.year}</p></div>
-      <Link aria-label={`Editar ${item.description}`} className={buttonVariants({ size: "icon", variant: "ghost" })} href={`/itens/${item.uuid}/editar`} title={`Editar ${item.description}`}><Pencil aria-hidden="true" /></Link>
+      {item.canEdit && <Link aria-label={`Editar ${item.description}`} className={buttonVariants({ size: "icon", variant: "ghost" })} href={`/itens/${item.uuid}/editar`} title={`Editar ${item.description}`}><Pencil aria-hidden="true" /></Link>}
     </div>
     <dl className="grid gap-3 sm:grid-cols-2"><ItemListCardSection label="Autores" values={item.authors} /><ItemListCardSection label="Gêneros" values={item.genres} /><ItemListCardSection label="Editoras" values={item.publishers} /></dl>
     <GoogleBooksAttribution volumeId={item.googleBooksVolumeId} />

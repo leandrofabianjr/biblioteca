@@ -27,6 +27,8 @@ import {
   publisher,
 } from "@/db/schema";
 import { db } from "@/db";
+import { accessibleLibrary } from "@/lib/library-access";
+import { getLibraries } from "@/lib/library-data";
 import {
   createPaginatedResult,
   getPageInRange,
@@ -34,6 +36,7 @@ import {
 } from "@/lib/list-query";
 
 type ItemFilterOptions = {
+  libraries: RelationOption[];
   authors: RelationOption[];
   genres: RelationOption[];
   locations: RelationOption[];
@@ -63,6 +66,7 @@ function parseItemListQuery(searchParams: ListSearchParams): ItemListQuery {
   return itemListQuerySchema.parse({
     authorIds: valuesFor(searchParams, "author"),
     genreIds: valuesFor(searchParams, "genre"),
+    libraryIds: valuesFor(searchParams, "biblioteca"),
     locationIds: valuesFor(searchParams, "location"),
     page: valuesFor(searchParams, "page")[0],
     pageSize: valuesFor(searchParams, "pageSize")[0],
@@ -81,11 +85,12 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
         db
           .select({ itemUuid: itemAuthors.itemUuid })
           .from(itemAuthors)
+          .innerJoin(item, eq(itemAuthors.itemUuid, item.uuid))
           .innerJoin(author, eq(itemAuthors.authorUuid, author.uuid))
           .where(
             and(
               inArray(author.uuid, query.authorIds),
-              eq(author.ownerUuid, ownerUuid),
+              eq(author.ownerUuid, item.ownerUuid),
               isNull(author.deletedAt),
             ),
           ),
@@ -97,11 +102,12 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
         db
           .select({ itemUuid: itemGenres.itemUuid })
           .from(itemGenres)
+          .innerJoin(item, eq(itemGenres.itemUuid, item.uuid))
           .innerJoin(genre, eq(itemGenres.genreUuid, genre.uuid))
           .where(
             and(
               inArray(genre.uuid, query.genreIds),
-              eq(genre.ownerUuid, ownerUuid),
+              eq(genre.ownerUuid, item.ownerUuid),
               isNull(genre.deletedAt),
             ),
           ),
@@ -113,11 +119,12 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
         db
           .select({ itemUuid: itemPublishers.itemUuid })
           .from(itemPublishers)
+          .innerJoin(item, eq(itemPublishers.itemUuid, item.uuid))
           .innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid))
           .where(
             and(
               inArray(publisher.uuid, query.publisherIds),
-              eq(publisher.ownerUuid, ownerUuid),
+              eq(publisher.ownerUuid, item.ownerUuid),
               isNull(publisher.deletedAt),
             ),
           ),
@@ -125,8 +132,9 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
     : undefined;
 
   return and(
-    eq(item.ownerUuid, ownerUuid),
+    accessibleLibrary(item.libraryUuid, ownerUuid),
     isNull(item.deletedAt),
+    query.libraryIds.length ? inArray(item.libraryUuid, query.libraryIds) : undefined,
     query.search ? ilike(item.description, `%${query.search}%`) : undefined,
     query.yearFrom === undefined ? undefined : gte(item.year, query.yearFrom),
     query.yearTo === undefined ? undefined : lte(item.year, query.yearTo),
@@ -163,7 +171,7 @@ function itemOrder(query: ItemListQuery) {
 }
 
 async function getItemFilterOptions(ownerUuid: string): Promise<ItemFilterOptions> {
-  const [authors, genres, locations, publishers] = await Promise.all([
+  const [authors, genres, locations, publishers, accessibleLibraries] = await Promise.all([
     db
       .select({ id: author.uuid, label: author.name })
       .from(author)
@@ -184,9 +192,10 @@ async function getItemFilterOptions(ownerUuid: string): Promise<ItemFilterOption
       .from(publisher)
       .where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt)))
       .orderBy(asc(publisher.name)),
+    getLibraries(ownerUuid),
   ]);
 
-  return { authors, genres, locations, publishers };
+  return { authors, genres, locations, publishers, libraries: accessibleLibraries.map((entry) => ({ id: entry.id, label: `${entry.name} — ${entry.isOwner ? "Sua biblioteca" : entry.ownerName}` })) };
 }
 
 export async function getItemList(
@@ -205,6 +214,7 @@ export async function getItemList(
   const rows = await db
     .select({
       description: item.description,
+      ownerUuid: item.ownerUuid,
       coverUrl: item.coverUrl,
       googleBooksVolumeId: item.googleBooksVolumeId,
       location: location.description,
@@ -217,7 +227,7 @@ export async function getItemList(
       location,
       and(
         eq(item.locationUuid, location.uuid),
-        eq(location.ownerUuid, ownerUuid),
+        eq(location.ownerUuid, item.ownerUuid),
         isNull(location.deletedAt),
       ),
     )
@@ -231,11 +241,14 @@ export async function getItemList(
         db
           .select({ itemUuid: itemAuthors.itemUuid, label: author.name })
           .from(itemAuthors)
+          .innerJoin(item, eq(itemAuthors.itemUuid, item.uuid))
           .innerJoin(author, eq(itemAuthors.authorUuid, author.uuid))
           .where(
             and(
               inArray(itemAuthors.itemUuid, itemUuids),
-              eq(author.ownerUuid, ownerUuid),
+              eq(author.ownerUuid, item.ownerUuid),
+              accessibleLibrary(item.libraryUuid, ownerUuid),
+              isNull(item.deletedAt),
               isNull(author.deletedAt),
             ),
           )
@@ -243,11 +256,14 @@ export async function getItemList(
         db
           .select({ itemUuid: itemGenres.itemUuid, label: genre.description })
           .from(itemGenres)
+          .innerJoin(item, eq(itemGenres.itemUuid, item.uuid))
           .innerJoin(genre, eq(itemGenres.genreUuid, genre.uuid))
           .where(
             and(
               inArray(itemGenres.itemUuid, itemUuids),
-              eq(genre.ownerUuid, ownerUuid),
+              eq(genre.ownerUuid, item.ownerUuid),
+              accessibleLibrary(item.libraryUuid, ownerUuid),
+              isNull(item.deletedAt),
               isNull(genre.deletedAt),
             ),
           )
@@ -255,11 +271,14 @@ export async function getItemList(
         db
           .select({ itemUuid: itemPublishers.itemUuid, label: publisher.name })
           .from(itemPublishers)
+          .innerJoin(item, eq(itemPublishers.itemUuid, item.uuid))
           .innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid))
           .where(
             and(
               inArray(itemPublishers.itemUuid, itemUuids),
-              eq(publisher.ownerUuid, ownerUuid),
+              eq(publisher.ownerUuid, item.ownerUuid),
+              accessibleLibrary(item.libraryUuid, ownerUuid),
+              isNull(item.deletedAt),
               isNull(publisher.deletedAt),
             ),
           )
@@ -282,6 +301,7 @@ export async function getItemList(
   const genresByItem = relationLabels(genres);
   const publishersByItem = relationLabels(publishers);
   const entries = rows.map((row) => ({
+    canEdit: row.ownerUuid === ownerUuid,
     authors: authorsByItem.get(row.uuid) ?? [],
     description: row.description,
     coverUrl: row.coverUrl,

@@ -3,6 +3,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { author, genre, item, itemAuthors, itemGenres, itemPublishers, location, publisher } from "@/db/schema";
 import type { ItemFormInput } from "@/dto/item-form";
+import { accessibleLibrary } from "@/lib/library-access";
 
 export async function getItemFormData(ownerUuid: string, itemUuid?: string) {
   const [authors, genres, locations, publishers] = await Promise.all([
@@ -13,7 +14,7 @@ export async function getItemFormData(ownerUuid: string, itemUuid?: string) {
   ]);
   const defaults: ItemFormInput = { authorIds: [], description: "", genreIds: [], locationUuid: "", publisherIds: [], year: String(new Date().getFullYear()), isbn: "", coverUrl: "", subtitle: "", synopsis: "", language: "", pageCount: "", googleBooksVolumeId: "", newRelations: [] };
   if (!itemUuid) return { authors, defaults, genres, locations, publishers };
-  const existing = (await db.select().from(item).where(and(eq(item.uuid, itemUuid), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).limit(1))[0];
+  const existing = (await db.select().from(item).where(and(eq(item.uuid, itemUuid), eq(item.ownerUuid, ownerUuid), accessibleLibrary(item.libraryUuid, ownerUuid), isNull(item.deletedAt))).limit(1))[0];
   if (!existing) return null;
   const [itemAuthorsRows, itemGenresRows, itemPublishersRows] = await Promise.all([
     db.select({ id: itemAuthors.authorUuid }).from(itemAuthors).innerJoin(author, eq(itemAuthors.authorUuid, author.uuid)).where(and(eq(itemAuthors.itemUuid, itemUuid), eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt))),

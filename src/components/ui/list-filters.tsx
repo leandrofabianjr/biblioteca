@@ -126,7 +126,7 @@ export function ListFilters({
               </span>
             </span>
           </AccordionTrigger>
-          <AccordionContent>
+          <AccordionContent keepMounted>
             <FieldSet>
               <FieldLegend className="sr-only">Filtros avançados</FieldLegend>
               <FieldGroup className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

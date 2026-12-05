@@ -5,14 +5,7 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## Em andamento
 
-### BIB-022 — Gerenciar bibliotecas e compartilhamentos
-
-- Objetivo: permitir criar bibliotecas, consultar as próprias e as compartilhadas e gerenciar compartilhamentos.
-- Depende de: BIB-021 e preparação do banco.
-- Aceite: a tela mostra cada biblioteca acessível e seu proprietário, com link para a listagem de itens filtrada. A biblioteca padrão pode ser renomeada, mas não excluída. Somente o proprietário concede compartilhamentos por e-mail e consulta os existentes; o registro contém e-mail e data de criação e pode existir antes da conta. Não há confirmação do compartilhamento: o acesso vale ao autenticar com o e-mail correspondente, desde que o e-mail da conta esteja verificado. Se o e-mail da conta mudar, o acesso acompanha o endereço compartilhado: a conta perde acesso pelo endereço antigo e o novo só concede acesso aos compartilhamentos correspondentes após verificação. O proprietário pode revogar o acesso e o participante pode sair por conta própria, removendo seu compartilhamento; o proprietário pode compartilhar novamente. Os itens criados pelo participante permanecem na biblioteca, e ele perde acesso e permissão de edição enquanto não tiver acesso novamente. Impedir a exclusão de biblioteca enquanto houver itens ou locais; a exclusão de biblioteca não padrão encerra seus compartilhamentos e remove o acesso dos participantes. Validar identidade e permissões no servidor.
-- Regras confirmadas: o proprietário pode renomear qualquer uma de suas bibliotecas. Impedir compartilhamentos duplicados da mesma biblioteca com o mesmo e-mail, comparando sem distinguir maiúsculas de minúsculas e ignorando espaços nas pontas; não remover pontos nem trechos após `+`.
-- Andamento: tela e operações de biblioteca e compartilhamento implementadas, com autorização no servidor e e-mail verificado para acesso. No navegador e na base dev, conta temporária validou criação, renomeação, compartilhamento com e-mail ainda sem conta, bloqueio de duplicata, revogação e exclusão de biblioteca vazia. O teste `scripts/bib-022-access-check.ts` verificou proprietário, participante, terceiro, normalização e troca de e-mail, e-mail não verificado e revogação. No fluxo legado, cadastro vinculou item à biblioteca padrão e a seleção e retirada de local mantiveram histórico com datas; dados temporários removidos. Layout sem rolagem horizontal em 500, 768 e 1440 px; o navegador não permitiu avaliar 320 px. `npm run check`, `npm run build` e testes dos contratos passaram.
-- Pendente: link para itens filtrados depende da adaptação de leitura e autorização da BIB-023; testar proteção de biblioteca padrão, exclusão com vínculos e concorrência. Não considerar pronta para implantação enquanto esses critérios não forem validados.
+Nenhuma tarefa no momento.
 
 ## A fazer
 
@@ -21,6 +14,7 @@ A ordem das tarefas em cada estado indica a prioridade.
 - Objetivo: permitir associar itens a bibliotecas acessíveis e mostrar o acervo compartilhado respeitando a autoria do cadastro.
 - Depende de: BIB-021, BIB-022 e preparação do banco.
 - Aceite: o cadastro exige exatamente uma biblioteca acessível e o item permanece nessa biblioteca; não há transferência. O local opcional deve pertencer a ela. A listagem reúne itens de bibliotecas acessíveis e oferece filtro de bibliotecas na URL. Itens novos ficam visíveis a todos que têm acesso à biblioteca. Somente o usuário que cadastrou o item pode editá-lo ou removê-lo enquanto tiver acesso à biblioteca, com validação no servidor em todas as entradas, inclusive URL direta. Adaptar detalhe, filtros, dashboard, busca Google Books e tratamento de relações históricas; verificar acesso, paginação, isolamento e concorrência em base isolada.
+- Preparação na BIB-022: leitura de itens próprios e compartilhados, detalhe, filtro de bibliotecas e verificação de acesso na edição foram iniciados e testados. Ainda falta seleção da biblioteca no cadastro, integração completa dos metadados e locais, dashboard e demais critérios desta tarefa.
 
 ### BIB-024 — Tornar autores, gêneros e editoras globais
 
@@ -61,6 +55,13 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-022 — Gerenciar bibliotecas e compartilhamentos
+
+- Objetivo: permitir criar bibliotecas, consultar as próprias e as compartilhadas e gerenciar compartilhamentos.
+- Aceite: o proprietário cria e renomeia bibliotecas, gerencia compartilhamentos e não pode excluir a biblioteca padrão nem bibliotecas com itens ou locais; a exclusão válida encerra compartilhamentos. Participantes podem sair. O acesso automático exige e-mail correspondente verificado. A tela identifica o proprietário e abre os itens com o filtro da biblioteca aplicado.
+- Verificação: no navegador, criação, renomeação, convite para e-mail futuro, bloqueio de duplicata, revogação, exclusão de biblioteca vazia, link filtrado, detalhe compartilhado e preservação do filtro ao pesquisar; layout sem rolagem horizontal em 320, 768 e 1440 px. Na base dev, `scripts/bib-022-access-check.ts` verificou criação concorrente de biblioteca padrão, acesso de proprietário, participante e terceiro, normalização e troca de e-mail, e-mail não verificado, saída, revogação, proteção contra exclusão da padrão e com vínculos, encerramento de compartilhamento, filtros, metadados, paginação e bloqueios concorrentes. O fluxo legado de item e histórico de local também foi verificado. Dados temporários removidos; `npm run check`, `npm run build` e testes dos contratos passaram.
+- Limite: a criação de itens em bibliotecas compartilhadas, os filtros completos de metadados e a adaptação integral de edição, dashboard e locais permanecem na BIB-023 e nas tarefas seguintes.
 
 ### BIB-027 — Preparar migração reproduzível para bibliotecas e locais
 

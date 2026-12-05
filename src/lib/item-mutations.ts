@@ -10,6 +10,7 @@ import { withDatabaseTransaction } from "@/db/transaction";
 import { author, genre, item, itemAuthors, itemGenres, itemPlace, itemPublishers, library, location, place, publisher } from "@/db/schema";
 import { itemPayloadSchema, type ItemFormValues } from "@/dto/item-form";
 import { getSession } from "@/lib/session";
+import { accessibleLibrary } from "@/lib/library-access";
 
 export async function saveItem(input: ItemFormValues, itemUuid?: string) {
   const session = await getSession();
@@ -37,6 +38,14 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
         .where(and(eq(item.uuid, existingUuid), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).for("update");
       if (!existing) throw new Error("Item não encontrado.");
       targetLibraryId = existing.libraryUuid;
+      // A revogação também bloqueia esta linha de biblioteca. Conferir acesso
+      // depois do bloqueio usa um snapshot novo se houve espera concorrente.
+      const [lockedLibrary] = await tx.select({ uuid: library.uuid }).from(library)
+        .where(and(eq(library.uuid, existing.libraryUuid), isNull(library.deletedAt))).for("update");
+      if (!lockedLibrary) throw new Error("Biblioteca indisponível.");
+      const [allowed] = await tx.select({ uuid: library.uuid }).from(library)
+        .where(and(eq(library.uuid, existing.libraryUuid), accessibleLibrary(library.uuid, ownerUuid))).limit(1);
+      if (!allowed) throw new Error("Biblioteca indisponível.");
       if (existing.locationUuid && values.locationUuid === null) {
         const [available] = await tx.select({ uuid: location.uuid }).from(location)
           .where(and(eq(location.uuid, existing.locationUuid), eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt))).limit(1);

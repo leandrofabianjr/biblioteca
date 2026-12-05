@@ -40,6 +40,7 @@ export async function ItemListScreen({
       : query.sort === "descriptionAsc"
         ? "Descrição (A–Z)"
         : "Ano mais recente",
+    ...selectedLabels(filters.libraries, query.libraryIds).map((label) => `Biblioteca: ${label}`),
     ...selectedLabels(filters.locations, query.locationIds).map(
       (label) => `Local: ${label}`,
     ),
@@ -69,6 +70,13 @@ export async function ItemListScreen({
         searchDefaultValue={query.search}
         searchPlaceholder="Buscar por descrição"
       >
+        <RelationFilter
+            id="biblioteca"
+            label="Bibliotecas"
+            name="biblioteca"
+            options={filters.libraries}
+            selectedIds={query.libraryIds}
+        />
         <Field>
             <FieldLabel htmlFor="yearFrom">Ano inicial</FieldLabel>
             <Input

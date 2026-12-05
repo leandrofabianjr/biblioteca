@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -37,5 +38,5 @@ function ShareDialog({ entry }: { entry: LibraryListEntry }) {
 }
 
 export function LibraryManager({ libraries }: { libraries: LibraryListEntry[] }) {
-  return <div className="space-y-6"><header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-2xl font-semibold">Bibliotecas</h1><p className="mt-1 text-muted-foreground">Organize suas bibliotecas e consulte as compartilhadas com você.</p></div><NameDialog /></header>{libraries.length === 0 ? <p>Nenhuma biblioteca disponível.</p> : <ul className="space-y-3">{libraries.map((entry) => <li key={entry.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-card p-4"><div className="min-w-0"><h2 className="break-words font-medium">{entry.name}</h2><p className="text-sm text-muted-foreground">{entry.isOwner ? "Sua biblioteca" : `Pertence a ${entry.ownerName}`}{entry.isDefault && entry.isOwner ? " · Padrão" : ""}</p></div><div className="flex flex-wrap gap-2">{entry.isOwner ? <><NameDialog entry={entry} /><ShareDialog entry={entry} />{!entry.isDefault && <ConfirmAction title="Excluir biblioteca?" description="A exclusão só é permitida sem itens ou locais; os compartilhamentos serão encerrados." label="Excluir" run={() => removeLibrary(entry.id)} />}</> : <ConfirmAction title="Sair da biblioteca?" description="Você perderá o acesso até que o proprietário compartilhe novamente." label="Sair" run={() => leaveLibrary(entry.id)} />}</div></li>)}</ul>}</div>;
+  return <div className="space-y-6"><header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-2xl font-semibold">Bibliotecas</h1><p className="mt-1 text-muted-foreground">Organize suas bibliotecas e consulte as compartilhadas com você.</p></div><NameDialog /></header>{libraries.length === 0 ? <p>Nenhuma biblioteca disponível.</p> : <ul className="space-y-3">{libraries.map((entry) => <li key={entry.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-card p-4"><div className="min-w-0"><h2 className="break-words font-medium">{entry.name}</h2><p className="text-sm text-muted-foreground">{entry.isOwner ? "Sua biblioteca" : `Pertence a ${entry.ownerName}`}{entry.isDefault && entry.isOwner ? " · Padrão" : ""}</p></div><div className="flex flex-wrap gap-2"><Link className={buttonVariants({ variant: "secondary" })} href={`/itens?biblioteca=${entry.id}`}>Ver itens</Link>{entry.isOwner ? <><NameDialog entry={entry} /><ShareDialog entry={entry} />{!entry.isDefault && <ConfirmAction title="Excluir biblioteca?" description="A exclusão só é permitida sem itens ou locais; os compartilhamentos serão encerrados." label="Excluir" run={() => removeLibrary(entry.id)} />}</> : <ConfirmAction title="Sair da biblioteca?" description="Você perderá o acesso até que o proprietário compartilhe novamente." label="Sair" run={() => leaveLibrary(entry.id)} />}</div></li>)}</ul>}</div>;
 }

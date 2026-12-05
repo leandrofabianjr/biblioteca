@@ -18,6 +18,7 @@ export const itemSortValues = [
 export const itemListQuerySchema = listQuerySchema.extend({
   authorIds: relationIdsSchema,
   genreIds: relationIdsSchema,
+  libraryIds: relationIdsSchema,
   locationIds: relationIdsSchema,
   publisherIds: relationIdsSchema,
   sort: z.enum(itemSortValues).catch("updatedAtDesc").default("updatedAtDesc"),
@@ -28,6 +29,7 @@ export const itemListQuerySchema = listQuerySchema.extend({
 export type ItemListQuery = z.output<typeof itemListQuerySchema>;
 
 export type ItemListEntry = {
+  canEdit: boolean;
   authors: string[];
   description: string;
   coverUrl: string | null;
