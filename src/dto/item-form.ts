@@ -11,6 +11,7 @@ const coverSchema = z.string().trim().max(2048).refine((value) => {
 const pendingRelationSchema = z.object({ id: z.uuid(), type: z.enum(["author", "genre", "publisher", "location"]), label: z.string().trim().min(1).max(255) });
 
 export const itemPayloadSchema = z.object({
+  libraryUuid: z.uuid("Selecione uma biblioteca."),
   authorIds: z.array(z.uuid()),
   description: z.string().trim().min(1, "Informe a descrição.").max(255),
   genreIds: z.array(z.uuid()),

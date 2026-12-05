@@ -64,6 +64,8 @@ async function main() {
     assert.ok(!(await getLibraries(outsider)).some((entry) => entry.id === libraryId));
     const list = await getItemList(receiver, { biblioteca: libraryId });
     assert.equal(list.result.total, 2);
+    assert.ok(list.filters.authors.some((entry) => entry.id === authorId));
+    assert.ok(!(await getItemList(outsider, {})).filters.authors.some((entry) => entry.id === authorId));
     assert.equal((await getItemList(receiver, { biblioteca: randomUUID() })).result.total, 0);
     assert.equal((await getItemList(receiver, { biblioteca: libraryId, pageSize: "1", page: "2" })).result.items.length, 1);
     assert.equal((await getItemList(receiver, { biblioteca: libraryId, search: "proprietário" })).result.total, 1);

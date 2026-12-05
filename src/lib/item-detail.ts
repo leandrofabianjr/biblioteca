@@ -2,14 +2,15 @@ import "server-only";
 
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { author, genre, item, itemAuthors, itemGenres, itemPublishers, location, publisher } from "@/db/schema";
+import { author, genre, item, itemAuthors, itemGenres, itemPlace, itemPublishers, place, publisher } from "@/db/schema";
 import type { ItemDetail } from "@/dto/item-detail";
 import { accessibleLibrary } from "@/lib/library-access";
 
 export async function getItemDetail(ownerUuid: string, itemUuid: string): Promise<ItemDetail | null> {
-  const [record] = await db.select({ description: item.description, year: item.year, location: location.description, isbn: item.isbn, coverUrl: item.coverUrl, subtitle: item.subtitle, synopsis: item.synopsis, language: item.language, pageCount: item.pageCount, googleBooksVolumeId: item.googleBooksVolumeId })
+  const [record] = await db.select({ uuid: item.uuid, ownerUuid: item.ownerUuid, description: item.description, year: item.year, location: place.description, isbn: item.isbn, coverUrl: item.coverUrl, subtitle: item.subtitle, synopsis: item.synopsis, language: item.language, pageCount: item.pageCount, googleBooksVolumeId: item.googleBooksVolumeId })
     .from(item)
-    .leftJoin(location, and(eq(item.locationUuid, location.uuid), eq(location.ownerUuid, item.ownerUuid), isNull(location.deletedAt)))
+    .leftJoin(itemPlace, and(eq(itemPlace.itemUuid, item.uuid), isNull(itemPlace.endedAt)))
+    .leftJoin(place, and(eq(itemPlace.placeUuid, place.uuid), eq(place.libraryUuid, item.libraryUuid), isNull(place.deletedAt)))
     .where(and(eq(item.uuid, itemUuid), accessibleLibrary(item.libraryUuid, ownerUuid), isNull(item.deletedAt)))
     .limit(1);
   if (!record) return null;
@@ -22,5 +23,6 @@ export async function getItemDetail(ownerUuid: string, itemUuid: string): Promis
     db.select({ label: publisher.name }).from(itemPublishers).innerJoin(item, eq(itemPublishers.itemUuid, item.uuid)).innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid))
       .where(and(eq(itemPublishers.itemUuid, itemUuid), accessibleLibrary(item.libraryUuid, ownerUuid), isNull(item.deletedAt), eq(publisher.ownerUuid, item.ownerUuid), isNull(publisher.deletedAt))).orderBy(asc(publisher.name)),
   ]);
-  return { ...record, authors: authors.map((row) => row.label), genres: genres.map((row) => row.label), publishers: publishers.map((row) => row.label) };
+  const { ownerUuid: creator, ...details } = record;
+  return { ...details, canEdit: creator === ownerUuid, authors: authors.map((row) => row.label), genres: genres.map((row) => row.label), publishers: publishers.map((row) => row.label) };
 }

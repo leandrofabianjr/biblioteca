@@ -109,7 +109,7 @@ export async function ItemListScreen({
         </Field>
         <RelationFilter
             id="location"
-            label="Localizações"
+            label="Locais"
             name="location"
             options={filters.locations}
             selectedIds={query.locationIds}

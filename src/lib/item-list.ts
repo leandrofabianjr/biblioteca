@@ -6,11 +6,13 @@ import {
   count,
   desc,
   eq,
+  exists,
   gte,
   ilike,
   inArray,
   isNull,
   lte,
+  or,
 } from "drizzle-orm";
 
 import type { ListSearchParams, RelationOption } from "@/dto/common";
@@ -22,8 +24,10 @@ import {
   item,
   itemAuthors,
   itemGenres,
+  itemPlace,
   itemPublishers,
-  location,
+  library,
+  place,
   publisher,
 } from "@/db/schema";
 import { db } from "@/db";
@@ -140,15 +144,17 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
     query.yearTo === undefined ? undefined : lte(item.year, query.yearTo),
     query.locationIds.length
       ? inArray(
-          item.locationUuid,
+          item.uuid,
           db
-            .select({ uuid: location.uuid })
-            .from(location)
+            .select({ uuid: itemPlace.itemUuid })
+            .from(itemPlace)
+            .innerJoin(place, and(eq(itemPlace.placeUuid, place.uuid), eq(itemPlace.libraryUuid, place.libraryUuid)))
             .where(
               and(
-                inArray(location.uuid, query.locationIds),
-                eq(location.ownerUuid, ownerUuid),
-                isNull(location.deletedAt),
+                inArray(place.uuid, query.locationIds),
+                accessibleLibrary(place.libraryUuid, ownerUuid),
+                isNull(place.deletedAt),
+                isNull(itemPlace.endedAt),
               ),
             ),
         )
@@ -175,22 +181,35 @@ async function getItemFilterOptions(ownerUuid: string): Promise<ItemFilterOption
     db
       .select({ id: author.uuid, label: author.name })
       .from(author)
-      .where(and(eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt)))
+      .where(and(isNull(author.deletedAt), or(eq(author.ownerUuid, ownerUuid), exists(
+        db.select({ id: itemAuthors.itemUuid }).from(itemAuthors)
+          .innerJoin(item, eq(itemAuthors.itemUuid, item.uuid))
+          .where(and(eq(itemAuthors.authorUuid, author.uuid), eq(author.ownerUuid, item.ownerUuid), isNull(item.deletedAt), accessibleLibrary(item.libraryUuid, ownerUuid))),
+      ))))
       .orderBy(asc(author.name)),
     db
       .select({ id: genre.uuid, label: genre.description })
       .from(genre)
-      .where(and(eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt)))
+      .where(and(isNull(genre.deletedAt), or(eq(genre.ownerUuid, ownerUuid), exists(
+        db.select({ id: itemGenres.itemUuid }).from(itemGenres)
+          .innerJoin(item, eq(itemGenres.itemUuid, item.uuid))
+          .where(and(eq(itemGenres.genreUuid, genre.uuid), eq(genre.ownerUuid, item.ownerUuid), isNull(item.deletedAt), accessibleLibrary(item.libraryUuid, ownerUuid))),
+      ))))
       .orderBy(asc(genre.description)),
     db
-      .select({ id: location.uuid, label: location.description })
-      .from(location)
-      .where(and(eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt)))
-      .orderBy(asc(location.description)),
+      .select({ id: place.uuid, label: place.description })
+      .from(place)
+      .innerJoin(library, eq(place.libraryUuid, library.uuid))
+      .where(and(accessibleLibrary(place.libraryUuid, ownerUuid), isNull(place.deletedAt)))
+      .orderBy(asc(place.description)),
     db
       .select({ id: publisher.uuid, label: publisher.name })
       .from(publisher)
-      .where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt)))
+      .where(and(isNull(publisher.deletedAt), or(eq(publisher.ownerUuid, ownerUuid), exists(
+        db.select({ id: itemPublishers.itemUuid }).from(itemPublishers)
+          .innerJoin(item, eq(itemPublishers.itemUuid, item.uuid))
+          .where(and(eq(itemPublishers.publisherUuid, publisher.uuid), eq(publisher.ownerUuid, item.ownerUuid), isNull(item.deletedAt), accessibleLibrary(item.libraryUuid, ownerUuid))),
+      ))))
       .orderBy(asc(publisher.name)),
     getLibraries(ownerUuid),
   ]);
@@ -217,20 +236,20 @@ export async function getItemList(
       ownerUuid: item.ownerUuid,
       coverUrl: item.coverUrl,
       googleBooksVolumeId: item.googleBooksVolumeId,
-      location: location.description,
+      location: place.description,
       updatedAt: item.updatedAt,
       uuid: item.uuid,
       year: item.year,
     })
     .from(item)
     .leftJoin(
-      location,
+      itemPlace,
       and(
-        eq(item.locationUuid, location.uuid),
-        eq(location.ownerUuid, item.ownerUuid),
-        isNull(location.deletedAt),
+        eq(itemPlace.itemUuid, item.uuid),
+        isNull(itemPlace.endedAt),
       ),
     )
+    .leftJoin(place, and(eq(itemPlace.placeUuid, place.uuid), eq(place.libraryUuid, item.libraryUuid), isNull(place.deletedAt)))
     .where(where)
     .orderBy(...itemOrder(query))
     .limit(query.pageSize)

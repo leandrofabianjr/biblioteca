@@ -1,4 +1,6 @@
 export type ItemDetail = {
+  uuid: string;
+  canEdit: boolean;
   description: string;
   year: number;
   location: string | null;

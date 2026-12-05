@@ -60,7 +60,7 @@ async function ItemRouteContent({ itemUuid, mode, modal = false }: ItemRouteScre
     if (!itemUuid) notFound();
     const item = await getItemDetail(session.user.id, itemUuid);
     if (!item) notFound();
-    return <ItemDetail item={item} />;
+    return <ItemDetail item={item} modal={modal} />;
   }
   const data = await getItemFormData(session.user.id, itemUuid);
   if (!data) notFound();

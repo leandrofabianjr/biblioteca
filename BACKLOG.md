@@ -5,16 +5,22 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## Em andamento
 
-Nenhuma tarefa no momento.
-
-## A fazer
-
 ### BIB-023 — Adaptar itens e autorização às bibliotecas
 
 - Objetivo: permitir associar itens a bibliotecas acessíveis e mostrar o acervo compartilhado respeitando a autoria do cadastro.
 - Depende de: BIB-021, BIB-022 e preparação do banco.
 - Aceite: o cadastro exige exatamente uma biblioteca acessível e o item permanece nessa biblioteca; não há transferência. O local opcional deve pertencer a ela. A listagem reúne itens de bibliotecas acessíveis e oferece filtro de bibliotecas na URL. Itens novos ficam visíveis a todos que têm acesso à biblioteca. Somente o usuário que cadastrou o item pode editá-lo ou removê-lo enquanto tiver acesso à biblioteca, com validação no servidor em todas as entradas, inclusive URL direta. Adaptar detalhe, filtros, dashboard, busca Google Books e tratamento de relações históricas; verificar acesso, paginação, isolamento e concorrência em base isolada.
 - Preparação na BIB-022: leitura de itens próprios e compartilhados, detalhe, filtro de bibliotecas e verificação de acesso na edição foram iniciados e testados. Ainda falta seleção da biblioteca no cadastro, integração completa dos metadados e locais, dashboard e demais critérios desta tarefa.
+- Progresso: cadastro em biblioteca própria ou compartilhada, biblioteca imutável, local da mesma biblioteca, histórico de movimentações, edição e exclusão lógica restritas ao criador com acesso, filtros de locais e de metadados associados aos itens acessíveis e contagem de itens acessíveis no dashboard.
+- Verificação: cadastro compartilhado e edição no navegador, com layout em 320, 768 e 1440 px; testes na base de desenvolvimento para permissões, movimentação, exclusão lógica e concorrência com revogação. Dados temporários removidos. `npm run check`, `npm run build` e testes dos contratos passaram.
+- Pendente: integração completa do catálogo global e Google Books na BIB-024; gerenciamento hierárquico dos locais, histórico no detalhe e demais contagens do dashboard na BIB-025. Revisar os critérios integrados após essas tarefas.
+
+## A fazer
+
+### BIB-029 — Investigar erros de sessão durante pré-renderização
+
+- Objetivo: investigar os erros `HANGING_PROMISE_REJECTION` registrados pelo Better Auth durante pré-renderização ou prefetch de rotas autenticadas na execução de produção.
+- Aceite: identificar a causa, corrigir o fluxo de sessão e verificar a navegação e os logs em build de produção.
 
 ### BIB-024 — Tornar autores, gêneros e editoras globais
 
