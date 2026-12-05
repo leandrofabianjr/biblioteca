@@ -1,4 +1,4 @@
-import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core"
+import { boolean, check, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 
@@ -14,6 +14,57 @@ export const user = pgTable("user", {
 	name: varchar().notNull(),
 	image: varchar("profile_picture_url"),
 });
+
+// Estruturas conferidas na base de desenvolvimento apos a BIB-027.
+export const library = pgTable("library", {
+	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	ownerUuid: uuid().notNull().references(() => user.id),
+	name: varchar().notNull(),
+	isDefault: boolean().default(false).notNull(),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	deletedAt: timestamp({ mode: 'string' }),
+}, (table) => [
+	uniqueIndex("library_one_default_per_owner").on(table.ownerUuid).where(sql`${table.isDefault} AND ${table.deletedAt} IS NULL`),
+]);
+
+export const libraryShare = pgTable("library_share", {
+	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	libraryUuid: uuid().notNull().references(() => library.uuid),
+	email: varchar().notNull(),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	deletedAt: timestamp({ mode: 'string' }),
+}, (table) => [
+	uniqueIndex("library_share_unique_active_email").on(table.libraryUuid, sql`lower(btrim(${table.email}))`).where(sql`${table.deletedAt} IS NULL`),
+]);
+
+export const place = pgTable("place", {
+	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	libraryUuid: uuid().notNull().references(() => library.uuid),
+	parentUuid: uuid(),
+	description: varchar().notNull(),
+	createdAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
+	deletedAt: timestamp({ mode: 'string' }),
+}, (table) => [
+	uniqueIndex("place_uuid_library_unique").on(table.uuid, table.libraryUuid),
+	foreignKey({ columns: [table.parentUuid, table.libraryUuid], foreignColumns: [table.uuid, table.libraryUuid] }),
+	check("place_not_own_parent", sql`${table.parentUuid} IS DISTINCT FROM ${table.uuid}`),
+]);
+
+export const itemPlace = pgTable("item_place", {
+	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+	itemUuid: uuid().notNull(),
+	placeUuid: uuid().notNull(),
+	libraryUuid: uuid().notNull(),
+	startedAt: timestamp({ mode: 'string' }),
+	endedAt: timestamp({ mode: 'string' }),
+}, (table) => [
+	foreignKey({ columns: [table.itemUuid, table.libraryUuid], foreignColumns: [item.uuid, item.libraryUuid] }),
+	foreignKey({ columns: [table.placeUuid, table.libraryUuid], foreignColumns: [place.uuid, place.libraryUuid] }),
+	uniqueIndex("item_place_one_active").on(table.itemUuid).where(sql`${table.endedAt} IS NULL`),
+	check("item_place_dates_check", sql`${table.endedAt} IS NULL OR ${table.startedAt} IS NULL OR ${table.endedAt} >= ${table.startedAt}`),
+]);
 
 export const session = pgTable("session", {
 	id: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
@@ -78,6 +129,7 @@ export const item = pgTable("item", {
 	updatedAt: timestamp({ mode: 'string' }).defaultNow().notNull(),
 	deletedAt: timestamp({ mode: 'string' }),
 	ownerUuid: uuid(),
+	libraryUuid: uuid().notNull().references(() => library.uuid),
 	description: varchar().notNull(),
 	year: integer().notNull(),
 	locationUuid: uuid(),
@@ -89,6 +141,7 @@ export const item = pgTable("item", {
 	pageCount: integer("page_count"),
 	googleBooksVolumeId: text("google_books_volume_id"),
 }, (table) => [
+	uniqueIndex("item_uuid_library_unique").on(table.uuid, table.libraryUuid),
 	foreignKey({
 			columns: [table.ownerUuid],
 			foreignColumns: [user.id],

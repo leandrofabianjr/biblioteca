@@ -4,7 +4,8 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 
 import { db } from "@/db";
-import { account, session, user, verification } from "@/db/schema";
+import { account, library, session, user, verification } from "@/db/schema";
+import { and, eq, isNull } from "drizzle-orm";
 
 function requiredEnvironment(name: string): string {
   const value = process.env[name];
@@ -23,6 +24,18 @@ export const auth = betterAuth({
     provider: "pg",
     schema: { account, session, user, verification },
   }),
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (nextSession) => {
+          const [owner] = await db.select({ id: user.id, name: user.name }).from(user)
+            .where(and(eq(user.id, nextSession.userId), isNull(user.deletedAt))).limit(1);
+          if (!owner) return false;
+          await db.insert(library).values({ ownerUuid: owner.id, name: `Biblioteca de ${owner.name}`, isDefault: true }).onConflictDoNothing();
+        },
+      },
+    },
+  },
   socialProviders: {
     google: {
       clientId: requiredEnvironment("GOOGLE_CLIENT_ID"),

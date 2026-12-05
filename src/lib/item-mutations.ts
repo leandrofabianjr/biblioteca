@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { withDatabaseTransaction } from "@/db/transaction";
-import { author, genre, item, itemAuthors, itemGenres, itemPublishers, location, publisher } from "@/db/schema";
+import { author, genre, item, itemAuthors, itemGenres, itemPlace, itemPublishers, library, location, place, publisher } from "@/db/schema";
 import { itemPayloadSchema, type ItemFormValues } from "@/dto/item-form";
 import { getSession } from "@/lib/session";
 
@@ -31,10 +31,12 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
       else await tx.insert(location).values({ uuid: relation.id, ownerUuid, description: relation.label });
     }
     let locationForWrite = values.locationUuid;
+    let targetLibraryId: string | undefined;
     if (existingUuid) {
-      const [existing] = await tx.select({ uuid: item.uuid, locationUuid: item.locationUuid }).from(item)
+      const [existing] = await tx.select({ uuid: item.uuid, locationUuid: item.locationUuid, libraryUuid: item.libraryUuid }).from(item)
         .where(and(eq(item.uuid, existingUuid), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).for("update");
       if (!existing) throw new Error("Item não encontrado.");
+      targetLibraryId = existing.libraryUuid;
       if (existing.locationUuid && values.locationUuid === null) {
         const [available] = await tx.select({ uuid: location.uuid }).from(location)
           .where(and(eq(location.uuid, existing.locationUuid), eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt))).limit(1);
@@ -48,7 +50,7 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
       .where(and(inArray(genre.uuid, values.genreIds), eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))).orderBy(asc(genre.uuid)).for("update") : [];
     const publishers = values.publisherIds.length ? await tx.select({ uuid: publisher.uuid }).from(publisher)
       .where(and(inArray(publisher.uuid, values.publisherIds), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))).orderBy(asc(publisher.uuid)).for("update") : [];
-    const locations = values.locationUuid ? await tx.select({ uuid: location.uuid }).from(location)
+    const locations = values.locationUuid ? await tx.select({ uuid: location.uuid, description: location.description }).from(location)
       .where(and(eq(location.uuid, values.locationUuid), eq(location.ownerUuid, ownerUuid), isNull(location.deletedAt))).for("update") : [];
     if (authors.length !== values.authorIds.length || genres.length !== values.genreIds.length || publishers.length !== values.publisherIds.length || (values.locationUuid && locations.length !== 1)) {
       throw new Error("Uma das relações selecionadas não está disponível.");
@@ -62,7 +64,30 @@ export async function saveItem(input: ItemFormValues, itemUuid?: string) {
       await tx.delete(itemGenres).where(and(eq(itemGenres.itemUuid, target), inArray(itemGenres.genreUuid, tx.select({ uuid: genre.uuid }).from(genre).where(and(eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))))));
       await tx.delete(itemPublishers).where(and(eq(itemPublishers.itemUuid, target), inArray(itemPublishers.publisherUuid, tx.select({ uuid: publisher.uuid }).from(publisher).where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))))));
     } else {
-      await tx.insert(item).values({ uuid: target, ownerUuid, description: values.description, year: values.year, locationUuid: values.locationUuid, isbn: values.isbn, coverUrl: values.coverUrl, subtitle: values.subtitle, synopsis: values.synopsis, language: values.language, pageCount: values.pageCount, googleBooksVolumeId: values.googleBooksVolumeId });
+      await tx.insert(library).values({ ownerUuid, name: `Biblioteca de ${session.user.name}`, isDefault: true }).onConflictDoNothing();
+      const [defaultLibrary] = await tx.select({ uuid: library.uuid }).from(library)
+        .where(and(eq(library.ownerUuid, ownerUuid), eq(library.isDefault, true), isNull(library.deletedAt))).for("update");
+      if (!defaultLibrary) throw new Error("Biblioteca padrão indisponível.");
+      targetLibraryId = defaultLibrary.uuid;
+      await tx.insert(item).values({ uuid: target, ownerUuid, libraryUuid: defaultLibrary.uuid, description: values.description, year: values.year, locationUuid: values.locationUuid, isbn: values.isbn, coverUrl: values.coverUrl, subtitle: values.subtitle, synopsis: values.synopsis, language: values.language, pageCount: values.pageCount, googleBooksVolumeId: values.googleBooksVolumeId });
+    }
+    if (!targetLibraryId) throw new Error("Biblioteca indisponível.");
+    // A interface legada ainda utiliza localizacoes; manter o novo historico
+    // sincronizado ate a substituicao completa pela BIB-025.
+    if (values.locationUuid !== null || locationForWrite === null) {
+      if (values.locationUuid) {
+        await tx.insert(place).values({ uuid: values.locationUuid, libraryUuid: targetLibraryId, description: locations[0].description }).onConflictDoNothing();
+        const [availablePlace] = await tx.select({ uuid: place.uuid }).from(place)
+          .where(and(eq(place.uuid, values.locationUuid), eq(place.libraryUuid, targetLibraryId), isNull(place.deletedAt))).for("update");
+        if (!availablePlace) throw new Error("Local indisponível para esta biblioteca.");
+      }
+      const [currentPlace] = await tx.select({ uuid: itemPlace.uuid, placeUuid: itemPlace.placeUuid }).from(itemPlace)
+        .where(and(eq(itemPlace.itemUuid, target), isNull(itemPlace.endedAt))).for("update");
+      if ((currentPlace?.placeUuid ?? null) !== values.locationUuid) {
+        const now = new Date().toISOString();
+        if (currentPlace) await tx.update(itemPlace).set({ endedAt: now }).where(eq(itemPlace.uuid, currentPlace.uuid));
+        if (values.locationUuid) await tx.insert(itemPlace).values({ itemUuid: target, placeUuid: values.locationUuid, libraryUuid: targetLibraryId, startedAt: now });
+      }
     }
     if (values.authorIds.length) await tx.insert(itemAuthors).values(values.authorIds.map((authorUuid) => ({ itemUuid: target, authorUuid })));
     if (values.genreIds.length) await tx.insert(itemGenres).values(values.genreIds.map((genreUuid) => ({ itemUuid: target, genreUuid })));
