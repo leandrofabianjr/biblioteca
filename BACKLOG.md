@@ -9,19 +9,12 @@ Nenhuma tarefa no momento.
 
 ## A fazer
 
-### BIB-021 — Definir o modelo e a transição para bibliotecas compartilhadas
-
-- Objetivo: especificar bibliotecas, seus itens e compartilhamentos, preservando os dados existentes e definindo uma transição segura para o banco e a aplicação.
-- Regras confirmadas: cada usuário tem uma biblioteca inicial chamada `Biblioteca de <usuário>` e pode criar outras; cada item pertence obrigatoriamente a uma única biblioteca e não pode ser transferido. Os locais pertencem a uma biblioteca e são compartilhados junto com ela; um item pode ter um local opcional, pertencente à mesma biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais. O proprietário pode compartilhar a biblioteca por e-mail, inclusive com alguém que ainda não possui conta; o acesso é concedido sem confirmação ao usuário autenticado com o e-mail correspondente. O compartilhamento registra e-mail e data de criação.
-- Regras confirmadas para itens: todos com acesso à biblioteca podem ver seus itens, inclusive os criados depois do compartilhamento. Somente quem cadastrou um item pode editá-lo ou removê-lo, inclusive quando ele estiver em biblioteca de outra pessoa.
-- Aceite: as regras pendentes das BIB-022 a BIB-025 estão decididas e documentadas; existe proposta revisável para criar bibliotecas padrão e vincular itens existentes, incluindo registros excluídos logicamente e casos sem proprietário válido, sem perda de dados. A proposta cobre implantação, compatibilidade, concorrência, validação em base isolada e recuperação. Alterações no banco são executadas separadamente, conforme as regras do repositório.
-
 ### BIB-022 — Gerenciar bibliotecas e compartilhamentos
 
 - Objetivo: permitir criar bibliotecas, consultar as próprias e as compartilhadas e gerenciar compartilhamentos.
 - Depende de: BIB-021 e preparação do banco.
-- Aceite: a tela mostra cada biblioteca acessível e seu proprietário, com link para a listagem de itens filtrada. Somente o proprietário gerencia compartilhamentos por e-mail e consulta os existentes; o registro contém e-mail e data de criação e pode existir antes da conta. Não há confirmação: o acesso vale ao autenticar com o e-mail correspondente. O proprietário pode revogar o acesso; os itens criados pelo participante permanecem na biblioteca, e ele perde acesso e permissão de edição enquanto não tiver acesso novamente. Impedir a exclusão de biblioteca enquanto houver itens ou locais. Validar identidade e permissões no servidor.
-- Decisões pendentes: renomeação de bibliotecas; tratamento dos compartilhamentos ao excluir a biblioteca; compartilhamentos duplicados e normalização de e-mail; comportamento se o e-mail da conta mudar; possibilidade de o participante sair da biblioteca.
+- Aceite: a tela mostra cada biblioteca acessível e seu proprietário, com link para a listagem de itens filtrada. A biblioteca padrão pode ser renomeada, mas não excluída. Somente o proprietário concede compartilhamentos por e-mail e consulta os existentes; o registro contém e-mail e data de criação e pode existir antes da conta. Não há confirmação do compartilhamento: o acesso vale ao autenticar com o e-mail correspondente, desde que o e-mail da conta esteja verificado. Se o e-mail da conta mudar, o acesso acompanha o endereço compartilhado: a conta perde acesso pelo endereço antigo e o novo só concede acesso aos compartilhamentos correspondentes após verificação. O proprietário pode revogar o acesso e o participante pode sair por conta própria, removendo seu compartilhamento; o proprietário pode compartilhar novamente. Os itens criados pelo participante permanecem na biblioteca, e ele perde acesso e permissão de edição enquanto não tiver acesso novamente. Impedir a exclusão de biblioteca enquanto houver itens ou locais; a exclusão de biblioteca não padrão encerra seus compartilhamentos e remove o acesso dos participantes. Validar identidade e permissões no servidor.
+- Regras confirmadas: o proprietário pode renomear qualquer uma de suas bibliotecas. Impedir compartilhamentos duplicados da mesma biblioteca com o mesmo e-mail, comparando sem distinguir maiúsculas de minúsculas e ignorando espaços nas pontas; não remover pontos nem trechos após `+`.
 
 ### BIB-023 — Adaptar itens e autorização às bibliotecas
 
@@ -33,15 +26,16 @@ Nenhuma tarefa no momento.
 
 - Objetivo: permitir que todos os usuários listem e criem autores, gêneros e editoras, sem vínculo desses cadastros com um usuário específico.
 - Depende de: BIB-021 e preparação do banco.
-- Aceite: os cadastros existentes e seus vínculos são preservados na transição; registrar quem criou cada cadastro, sem tornar o catálogo privado. Uma tabela de usuários especiais referencia o usuário e registra seu tipo; inicialmente existe apenas o tipo `ADM`. A concessão e a revogação desse tipo, inclusive para o primeiro administrador, são feitas diretamente no banco. Somente usuário com tipo `ADM` pode editar ou excluir autores, gêneros e editoras. As opções do formulário, filtros e busca Google Books usam o catálogo global. A criação evita registros duplicados conforme regra aprovada, inclusive sob concorrência. A autorização e o comportamento dos cadastros globais são validados no servidor.
-- Decisões pendentes: como tratar autoria histórica indisponível, identificar duplicatas e reconciliar vínculos históricos da BIB-018 sem perda de dados.
+- Aceite: os cadastros existentes e os demais vínculos são preservados na transição; os 60 vínculos ocultos identificados na base de desenvolvimento serão excluídos na migração, conforme decisão do usuário. Identificar os registros exatos e revisar diferenças no banco de destino, sem ampliar automaticamente a exclusão. Registrar quem criou cada cadastro, sem tornar o catálogo privado. Uma tabela de usuários especiais referencia o usuário e registra seu tipo; inicialmente existe apenas o tipo `ADM`. A concessão e a revogação desse tipo, inclusive para o primeiro administrador, são feitas diretamente no banco. Somente usuário com tipo `ADM` pode editar ou excluir autores, gêneros e editoras. As opções do formulário, filtros e busca Google Books usam o catálogo global. Não é necessário prevenir ou resolver duplicatas nesta etapa; seu tratamento posterior está na BIB-026. A autorização e o comportamento dos cadastros globais são validados no servidor.
+- Transição: quando a autoria histórica não puder ser determinada, marcá-la como desconhecida e preservar os valores originais na auditoria da migração. A revisão dos vínculos históricos permanece na BIB-018.
 
 ### BIB-025 — Substituir localização por locais hierárquicos
 
 - Objetivo: criar locais como estantes, prateleiras e caixas, que podem estar dentro de outros locais, para alocar livros; substituir o cadastro atual de localização.
 - Depende de: BIB-021 e preparação do banco.
-- Aceite: cada local pertence a uma biblioteca, é acessível a quem tem acesso a ela e pode ter um local pai da mesma biblioteca; a hierarquia impede ciclos. Cada item pode ter um local atual opcional, pertencente à sua biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais, com autorização validada no servidor; a exclusão é impedida enquanto houver vínculo atual com item, inclusive removido logicamente, ou locais filhos. Vínculos históricos encerrados são preservados e não impedem a exclusão lógica do local. Locais e vínculos item-local usam exclusão lógica; cada movimentação registra sua data e preserva o histórico, sem perder o local anterior, inclusive ao retirar a alocação. Operações concorrentes não podem gerar mais de um local atual. A transição das localizações existentes e seus vínculos é revisável e preserva os dados. Adaptar formulário, consultas, filtros, dashboard e gerenciamento de cadastros.
-- Decisões pendentes: como apresentar o histórico e tratar datas desconhecidas na transição; correspondência entre localizações existentes e a nova hierarquia, incluindo itens sem localização; se locais filhos removidos logicamente impedem a exclusão.
+- Aceite: cada local pertence a uma biblioteca, é acessível a quem tem acesso a ela e pode ter um local pai da mesma biblioteca; a hierarquia impede ciclos. Cada item pode ter um local atual opcional, pertencente à sua biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais, com autorização validada no servidor; a exclusão é impedida enquanto houver vínculo atual com item, inclusive removido logicamente, ou locais filhos ativos. Filhos removidos logicamente e vínculos históricos encerrados são preservados e não impedem a exclusão lógica do local. Locais e vínculos item-local usam exclusão lógica; cada movimentação registra sua data e preserva o histórico, sem perder o local anterior, inclusive ao retirar a alocação. Operações concorrentes não podem gerar mais de um local atual. A transição das localizações existentes e seus vínculos é revisável e preserva os dados. Adaptar formulário, consultas, filtros, dashboard e gerenciamento de cadastros.
+- Regras confirmadas: os vínculos migrados das localizações atuais terão data inicial desconhecida, sem atribuir a data da migração como data da movimentação; novas movimentações terão sua data registrada. O detalhe do item mostra seu histórico de locais a todos com acesso à biblioteca, com o local e as datas de entrada e saída; apresenta `data de entrada desconhecida` quando aplicável.
+- Regra confirmada para a transição: criar um local sem pai para cada localização existente com proprietário válido, preservando o nome, o proprietário por meio da biblioteca padrão e os vínculos correspondentes. Itens sem localização permanecem sem local; vínculos antigos com localização excluída logicamente ou de outro usuário ficam preservados para revisão, sem serem apresentados como local atual do item. Preparar uma migração reproduzível, preferencialmente compatível com Drizzle Kit, na BIB-027.
 
 ### BIB-026 — Administrar cadastros globais duplicados
 
@@ -49,11 +43,17 @@ Nenhuma tarefa no momento.
 - Depende de: BIB-024 e definição das permissões administrativas para tratamento de duplicatas.
 - Aceite: as regras de identificação, revisão e resolução de duplicatas são aprovadas antes da implementação; a operação preserva os dados e vínculos, é validada no servidor e testada em base isolada.
 
+### BIB-028 — Implantar bibliotecas e migração em produção
+
+- Objetivo: realizar o corte do banco e da aplicação adaptada para bibliotecas em produção, em uma janela coordenada.
+- Depende de: BIB-022 a BIB-025, BIB-027, diagnóstico de produção da BIB-018, confirmação do destino, backup restaurável recente e aprovação do procedimento de corte.
+- Aceite: o esquema e os vínculos de produção são auditados antes da migração; diferenças são revisadas sem ampliar a exclusão autorizada. As escritas antigas são interrompidas durante o corte; o histórico Drizzle e a aplicação adaptada são implantados juntos, os dados e fluxos são verificados antes da liberação e o plano de recuperação é revisado. Não executar automaticamente.
+
 ### BIB-018 — Auditar relações históricas indisponíveis
 
-- Objetivo: identificar e tratar vínculos históricos de itens ativos com relações excluídas ou de outro proprietário, sem descartar dados.
-- Depende de: confirmação das regras para reconciliar cada caso e validação em uma base isolada antes de qualquer alteração.
-- Aceite: existe um diagnóstico seguro para o banco de destino e uma forma revisável de reconciliar os registros conforme as regras aprovadas.
+- Objetivo: identificar vínculos históricos indisponíveis e conferir sua correspondência com os 60 vínculos que o usuário decidiu excluir na migração.
+- Depende de: BIB-027, identificação exata dos vínculos e validação em base isolada antes de qualquer alteração.
+- Aceite: existe diagnóstico seguro e revisável para o banco de destino; diferenças ou casos além dos vínculos autorizados são apresentados para decisão antes de qualquer exclusão adicional.
 - Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros indisponíveis; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. A edição preserva esses vínculos sem expô-los ao cliente.
 
 ## Bloqueadas
@@ -61,6 +61,22 @@ Nenhuma tarefa no momento.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-027 — Preparar migração reproduzível para bibliotecas e locais
+
+- Objetivo: criar a migração das novas estruturas e converter bibliotecas, itens e localizações existentes com Drizzle Kit.
+- Aceite: migração e procedimento revisáveis, testados em base isolada, com verificações de integridade, concorrência, tratamento de falhas e plano de recuperação; implantação em produção exige preparação e versão adaptada.
+- Implementação: histórico separado em `drizzle/migrations/`, com baseline, estruturas, conversão e biblioteca obrigatória. A preparação do corte e da recuperação está em `docs/bib-027-implantacao.md`.
+- Verificação: auditoria prévia de 13 tabelas sem divergências nas verificações implementadas; testes revertidos do migrador real, inclusive falha e concorrência. `drizzle-kit migrate` aplicado à base dev autorizada e executado novamente sem reaplicar as etapas; 4 migrações registradas. Conferidos 774 itens preservados e com biblioteca, 10 bibliotecas padrão para 10 usuários, 9 localizações convertidas e 774 vínculos atuais sem data inicial inventada; sem divergências nas correspondências verificadas. Os 60 vínculos ocultos autorizados foram removidos. `npm run check`, teste local do migrador e `npm run build` passaram.
+- Limites: a versão atual da aplicação ainda não suporta gravar itens com biblioteca e precisa ser adaptada. A produção não foi alterada; o corte será tratado na BIB-028, após as funcionalidades e confirmação do destino e backup.
+
+### BIB-021 — Definir o modelo e a transição para bibliotecas compartilhadas
+
+- Objetivo: especificar bibliotecas, seus itens e compartilhamentos, preservando os dados existentes e definindo uma transição segura para o banco e a aplicação.
+- Aceite: regras de produto e proposta revisável de transição documentadas em `docs/bib-021-modelo-transicao.md`, incluindo bibliotecas padrão, itens existentes e excluídos logicamente, propriedade e autoria desconhecidas, implantação, concorrência, validação isolada e recuperação.
+- Regras: cada usuário tem uma biblioteca padrão renomeável e não excluível; cada item pertence a uma única biblioteca e somente seu criador pode editá-lo ou removê-lo enquanto tiver acesso. Locais pertencem à biblioteca e são compartilhados com ela; o compartilhamento por e-mail verificado independe de aceite. Detalhes e demais regras estão nas BIB-022 a BIB-025 e na proposta.
+- Transição: não será criado proprietário fantasma. Se a migração encontrar item sem proprietário válido, deve interromper e preservar os dados para revisão. Autoria histórica desconhecida dos cadastros é identificada sem atribuí-la falsamente e os valores originais ficam na auditoria. Os 60 vínculos ocultos identificados na base de desenvolvimento serão excluídos na migração conforme decisão posterior do usuário; outros casos sem regra aprovada serão revistos. A migração, inspeção do banco e validação isolada estão na BIB-027; a auditoria dos vínculos históricos está na BIB-018.
+- Verificação: regras confrontadas com o mapeamento e os fluxos atuais de autenticação, itens e cadastros. Nenhuma alteração ou consulta ao banco foi feita nesta tarefa; a proposta ainda não é uma migração executável.
 
 ### BIB-020 — Preparar banco de produção para os metadados de livros
 
