@@ -7,17 +7,18 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-028 — Implantar bibliotecas e migração em produção
-
-- Objetivo: realizar o corte do banco e da aplicação adaptada para bibliotecas em produção, em uma janela coordenada.
-- Depende de: BIB-022 a BIB-025, BIB-027, diagnóstico de produção da BIB-018, confirmação do destino, backup restaurável recente e aprovação do procedimento de corte.
-- Aceite: o esquema e os vínculos de produção são auditados antes da migração; diferenças são revisadas sem ampliar a exclusão autorizada. As escritas antigas são interrompidas durante o corte; o histórico Drizzle e a aplicação adaptada são implantados juntos, os dados e fluxos são verificados antes da liberação e o plano de recuperação é revisado. Não executar automaticamente.
-
 ## Bloqueadas
 
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-028 — Implantar bibliotecas e migração em produção
+
+- Objetivo: realizar o corte do banco e da aplicação adaptada para bibliotecas em produção, em uma janela coordenada.
+- Corte em 06/12/2026: usuário confirmou produção, backup restaurável testado e interrupção das escritas antigas. Auditorias confirmaram o esquema e os 60 vínculos autorizados, sem casos adicionais; as quatro migrações foram aplicadas com Drizzle.
+- Verificação: após a migração foram conferidos 10 usuários, 775 itens, 10 bibliotecas, 9 locais e 774 vínculos atuais, sem divergências nas verificações implementadas; consultas da aplicação passaram em modo somente de leitura. O usuário confirmou a publicação, as páginas autenticadas, o acervo e o cadastro e edição de um item. A conta indicada foi cadastrada como `ADM`, com e-mail verificado.
+- Limite: compartilhamento e os demais fluxos de escrita não foram testados individualmente em produção durante esta validação. A versão antiga deve permanecer sem acesso de escrita ao banco migrado.
 
 ### BIB-026 — Administrar cadastros globais duplicados
 

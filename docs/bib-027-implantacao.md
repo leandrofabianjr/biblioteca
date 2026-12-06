@@ -1,6 +1,8 @@
 # BIB-027 — Procedimento de implantação em revisão
 
-O histórico foi aplicado com `drizzle-kit migrate` à base dev, após autorização do usuário, e a repetição do comando terminou sem reaplicar as etapas. O migrador também foi exercitado em transação externa revertida, inclusive com simulação de falha e conferência de rollback. A migração de produção ocorrerá somente junto com a versão da aplicação adaptada às bibliotecas, conforme decisão do usuário. Não executar em produção antes de revisar o procedimento e confirmar o destino e um backup restaurável.
+O histórico foi aplicado com `drizzle-kit migrate` à base dev, após autorização do usuário, e a repetição do comando terminou sem reaplicar as etapas. O migrador também foi exercitado em transação externa revertida, inclusive com simulação de falha e conferência de rollback. O corte de produção exige a versão da aplicação adaptada às bibliotecas, revisão do procedimento, confirmação do destino e backup restaurável.
+
+Em 06/12/2026, após confirmação do destino, backup testado e interrupção das escritas, as quatro migrações foram aplicadas em produção. As contagens e verificações agregadas passaram. O usuário confirmou a publicação, o acesso às telas, a aparência esperada do acervo e o cadastro e edição de um item. Compartilhamento e os demais fluxos de escrita não foram testados individualmente em produção nessa validação. A versão antiga deve permanecer sem acesso de escrita.
 
 ## Antes do corte
 
