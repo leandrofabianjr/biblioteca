@@ -16,21 +16,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="pt-BR"
-      suppressHydrationWarning
-      className={cn('h-full', 'font-sans', inter.variable)}
-    >
-      <body className="min-h-full flex flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          disableTransitionOnChange
-          enableSystem
-        >
-          <AppRollbarProvider>{children}</AppRollbarProvider>
-        </ThemeProvider>
-      </body>
-    </html>
+    <AppRollbarProvider>
+      <html
+        lang="pt-BR"
+        suppressHydrationWarning
+        className={cn('h-full', 'font-sans', inter.variable)}
+      >
+        <body className="min-h-full flex flex-col">
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            disableTransitionOnChange
+            enableSystem
+          >
+            {children}
+          </ThemeProvider>
+        </body>
+      </html>
+    </AppRollbarProvider>
   );
 }
