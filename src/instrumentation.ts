@@ -21,7 +21,10 @@ function asError(args: unknown[]) {
 }
 
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs" || consoleCaptureInstalled) return;
+  // O Rollbar usado no servidor depende das APIs do Node. O Next chama esta
+  // função automaticamente; quando o runtime não está explicitamente definido,
+  // tratamos a instância como Node para não desativar a captura no Vercel.
+  if (process.env.NEXT_RUNTIME === "edge" || consoleCaptureInstalled) return;
 
   consoleCaptureInstalled = true;
   const { reportServerError } = await import("@/lib/rollbar-server");
