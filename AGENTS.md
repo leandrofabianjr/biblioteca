@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Contexto e stack
 
-Biblioteca é uma reescrita do zero de uma aplicação em produção. O banco legado é o único componente reaproveitado. Preserve a compatibilidade dos dados enquanto os dois sistemas compartilharem o banco.
+Biblioteca é uma reescrita do zero de uma aplicação em produção. O PostgreSQL atual é o banco oficial da nova versão e deve ser tratado como fonte de verdade da aplicação.
 
 - Next.js com App Router, TypeScript em modo `strict` e Tailwind CSS.
 - Vercel para hospedagem.
@@ -42,19 +42,19 @@ Execute os comandos na raiz do repositório.
 | --------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `src/app/`            | Páginas, layouts, Route Handlers e Server Actions.                                                            |
 | `src/db/index.ts`     | Inicialização do cliente Drizzle no servidor.                                                                 |
-| `src/db/schema.ts`    | Mapeamento do schema legado usado pela aplicação.                                                             |
+| `src/db/schema.ts`    | Mapeamento do schema atual usado pela aplicação.                                                              |
 | `src/db/relations.ts` | Relações do Drizzle, quando mantidas em arquivo separado.                                                     |
 | `drizzle.config.ts`   | Configuração do Drizzle Kit. Usa `DATABASE_URL`, aponta para `src/db/schema.ts` e grava a saída em `src/db/`. |
 | `src/components/ui/`  | Componentes reutilizáveis de interface, incluindo controles de formulário e padrões visuais compartilhados.   |
 | `src/dto/`            | Contratos de entrada e saída entre cliente e servidor, com schemas Zod compartilhados quando aplicável.       |
 
-## Banco legado
+## Banco de dados
 
 - O PostgreSQL é a fonte de verdade. Preserve os nomes físicos, tipos, nulabilidade, valores padrão e restrições existentes. Só ajuste o mapeamento quando houver uma estrutura correspondente verificada no banco.
 - A aplicação e o Drizzle Kit leem `DATABASE_URL`. Antes de rodar `npm run db:pull`, confirme o banco de destino e use uma credencial com acesso de leitura. Disponibilize a variável no ambiente do comando e mantenha a credencial fora do Git e dos logs.
 - `npm run db:pull` gera arquivos diretamente em `src/db/`. Antes de executar o comando, verifique se há alterações locais nessa pasta que possam ser sobrescritas. Depois, revise o diff e os arquivos novos com `git status --short -- src/db/` antes de incorporar o mapeamento.
-- Este repositório não gerencia migrações. Não execute `drizzle-kit push`, `drizzle-kit migrate`, `drizzle-kit generate`, alterações de schema ou `TRUNCATE` no banco legado. Se uma funcionalidade exigir uma mudança estrutural, registre a dependência.
-- Antes de implementar escritas, verifique as restrições, triggers e cascatas relevantes e confirme a compatibilidade com os registros do sistema atual. Valide escritas e scripts com uma base ou branch isolada.
+- O histórico de migrações aplicáveis está versionado em `drizzle/migrations/`. Não execute `drizzle-kit push` nem gere ou aplique migrações fora de uma tarefa explícita e de um procedimento revisado. Nunca execute `TRUNCATE` ou alterações destrutivas sem autorização clara.
+- Antes de implementar escritas ou alterações estruturais, verifique as restrições, triggers e cascatas relevantes. Valide escritas, migrações e scripts com uma base ou branch isolada.
 - Se o significado de campos, status ou relações implícitas afetar a implementação, confirme a regra antes de assumir um comportamento.
 
 ## Conexão e consultas
@@ -67,7 +67,7 @@ Execute os comandos na raiz do repositório.
 ## Next.js
 
 - Faça leituras no servidor. Use Server Actions ou Route Handlers como pontos de entrada para mutações. Valide entradas com Zod e confira permissões no servidor quando a operação exigir autorização.
-- Defina o cache conforme a necessidade de atualização dos dados e a configuração da versão instalada do Next.js. Considere escritas feitas pelo sistema legado ao definir a política de atualização.
+- Defina o cache conforme a necessidade de atualização dos dados e a configuração da versão instalada do Next.js. Considere escritas feitas por outros clientes autorizados ao definir a política de atualização.
 - Após uma escrita bem-sucedida, invalide os caminhos ou as tags afetados quando houver cache associado.
 
 ## Componentes de UI
