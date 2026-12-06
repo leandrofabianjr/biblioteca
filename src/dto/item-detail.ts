@@ -4,6 +4,7 @@ export type ItemDetail = {
   description: string;
   year: number;
   location: string | null;
+  locationHistory: { location: string; startedAt: string | null; endedAt: string | null }[];
   authors: string[];
   genres: string[];
   publishers: string[];

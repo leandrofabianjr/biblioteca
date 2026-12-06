@@ -5,37 +5,7 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## Em andamento
 
-### BIB-023 — Adaptar itens e autorização às bibliotecas
-
-- Objetivo: permitir associar itens a bibliotecas acessíveis e mostrar o acervo compartilhado respeitando a autoria do cadastro.
-- Depende de: BIB-021, BIB-022 e preparação do banco.
-- Aceite: o cadastro exige exatamente uma biblioteca acessível e o item permanece nessa biblioteca; não há transferência. O local opcional deve pertencer a ela. A listagem reúne itens de bibliotecas acessíveis e oferece filtro de bibliotecas na URL. Itens novos ficam visíveis a todos que têm acesso à biblioteca. Somente o usuário que cadastrou o item pode editá-lo ou removê-lo enquanto tiver acesso à biblioteca, com validação no servidor em todas as entradas, inclusive URL direta. Adaptar detalhe, filtros, dashboard, busca Google Books e tratamento de relações históricas; verificar acesso, paginação, isolamento e concorrência em base isolada.
-- Preparação na BIB-022: leitura de itens próprios e compartilhados, detalhe, filtro de bibliotecas e verificação de acesso na edição foram iniciados e testados. Ainda falta seleção da biblioteca no cadastro, integração completa dos metadados e locais, dashboard e demais critérios desta tarefa.
-- Progresso: cadastro em biblioteca própria ou compartilhada, biblioteca imutável, local da mesma biblioteca, histórico de movimentações, edição e exclusão lógica restritas ao criador com acesso, filtros de locais e de metadados associados aos itens acessíveis e contagem de itens acessíveis no dashboard.
-- Verificação: cadastro compartilhado e edição no navegador, com layout em 320, 768 e 1440 px; testes na base de desenvolvimento para permissões, movimentação, exclusão lógica e concorrência com revogação. Dados temporários removidos. `npm run check`, `npm run build` e testes dos contratos passaram.
-- Pendente: integração completa do catálogo global e Google Books na BIB-024; gerenciamento hierárquico dos locais, histórico no detalhe e demais contagens do dashboard na BIB-025. Revisar os critérios integrados após essas tarefas.
-
 ## A fazer
-
-### BIB-029 — Investigar erros de sessão durante pré-renderização
-
-- Objetivo: investigar os erros `HANGING_PROMISE_REJECTION` registrados pelo Better Auth durante pré-renderização ou prefetch de rotas autenticadas na execução de produção.
-- Aceite: identificar a causa, corrigir o fluxo de sessão e verificar a navegação e os logs em build de produção.
-
-### BIB-024 — Tornar autores, gêneros e editoras globais
-
-- Objetivo: permitir que todos os usuários listem e criem autores, gêneros e editoras, sem vínculo desses cadastros com um usuário específico.
-- Depende de: BIB-021 e preparação do banco.
-- Aceite: os cadastros existentes e os demais vínculos são preservados na transição; os 60 vínculos ocultos identificados na base de desenvolvimento serão excluídos na migração, conforme decisão do usuário. Identificar os registros exatos e revisar diferenças no banco de destino, sem ampliar automaticamente a exclusão. Registrar quem criou cada cadastro, sem tornar o catálogo privado. Uma tabela de usuários especiais referencia o usuário e registra seu tipo; inicialmente existe apenas o tipo `ADM`. A concessão e a revogação desse tipo, inclusive para o primeiro administrador, são feitas diretamente no banco. Somente usuário com tipo `ADM` pode editar ou excluir autores, gêneros e editoras. As opções do formulário, filtros e busca Google Books usam o catálogo global. Não é necessário prevenir ou resolver duplicatas nesta etapa; seu tratamento posterior está na BIB-026. A autorização e o comportamento dos cadastros globais são validados no servidor.
-- Transição: quando a autoria histórica não puder ser determinada, marcá-la como desconhecida e preservar os valores originais na auditoria da migração. A revisão dos vínculos históricos permanece na BIB-018.
-
-### BIB-025 — Substituir localização por locais hierárquicos
-
-- Objetivo: criar locais como estantes, prateleiras e caixas, que podem estar dentro de outros locais, para alocar livros; substituir o cadastro atual de localização.
-- Depende de: BIB-021 e preparação do banco.
-- Aceite: cada local pertence a uma biblioteca, é acessível a quem tem acesso a ela e pode ter um local pai da mesma biblioteca; a hierarquia impede ciclos. Cada item pode ter um local atual opcional, pertencente à sua biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais, com autorização validada no servidor; a exclusão é impedida enquanto houver vínculo atual com item, inclusive removido logicamente, ou locais filhos ativos. Filhos removidos logicamente e vínculos históricos encerrados são preservados e não impedem a exclusão lógica do local. Locais e vínculos item-local usam exclusão lógica; cada movimentação registra sua data e preserva o histórico, sem perder o local anterior, inclusive ao retirar a alocação. Operações concorrentes não podem gerar mais de um local atual. A transição das localizações existentes e seus vínculos é revisável e preserva os dados. Adaptar formulário, consultas, filtros, dashboard e gerenciamento de cadastros.
-- Regras confirmadas: os vínculos migrados das localizações atuais terão data inicial desconhecida, sem atribuir a data da migração como data da movimentação; novas movimentações terão sua data registrada. O detalhe do item mostra seu histórico de locais a todos com acesso à biblioteca, com o local e as datas de entrada e saída; apresenta `data de entrada desconhecida` quando aplicável.
-- Regra confirmada para a transição: criar um local sem pai para cada localização existente com proprietário válido, preservando o nome, o proprietário por meio da biblioteca padrão e os vínculos correspondentes. Itens sem localização permanecem sem local; vínculos antigos com localização excluída logicamente ou de outro usuário ficam preservados para revisão, sem serem apresentados como local atual do item. Preparar uma migração reproduzível, preferencialmente compatível com Drizzle Kit, na BIB-027.
 
 ### BIB-026 — Administrar cadastros globais duplicados
 
@@ -49,25 +19,61 @@ A ordem das tarefas em cada estado indica a prioridade.
 - Depende de: BIB-022 a BIB-025, BIB-027, diagnóstico de produção da BIB-018, confirmação do destino, backup restaurável recente e aprovação do procedimento de corte.
 - Aceite: o esquema e os vínculos de produção são auditados antes da migração; diferenças são revisadas sem ampliar a exclusão autorizada. As escritas antigas são interrompidas durante o corte; o histórico Drizzle e a aplicação adaptada são implantados juntos, os dados e fluxos são verificados antes da liberação e o plano de recuperação é revisado. Não executar automaticamente.
 
-### BIB-018 — Auditar relações históricas indisponíveis
-
-- Objetivo: identificar vínculos históricos indisponíveis e conferir sua correspondência com os 60 vínculos que o usuário decidiu excluir na migração.
-- Depende de: BIB-027, identificação exata dos vínculos e validação em base isolada antes de qualquer alteração.
-- Aceite: existe diagnóstico seguro e revisável para o banco de destino; diferenças ou casos além dos vínculos autorizados são apresentados para decisão antes de qualquer exclusão adicional.
-- Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros indisponíveis; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. A edição preserva esses vínculos sem expô-los ao cliente.
-
 ## Bloqueadas
 
 Nenhuma tarefa no momento.
 
 ## Concluídas
 
+### BIB-018 — Auditar relações históricas indisponíveis
+
+- Objetivo: identificar vínculos históricos indisponíveis e conferir sua correspondência com os 60 vínculos que o usuário decidiu excluir na migração.
+- Depende de: BIB-027, identificação exata dos vínculos e validação em base isolada antes de qualquer alteração.
+- Aceite: existe diagnóstico seguro e revisável para o banco de destino; diferenças ou casos além dos vínculos autorizados são apresentados para decisão antes de qualquer exclusão adicional.
+- Descoberta: na base isolada foram encontrados 13 vínculos de autores e 47 de gêneros excluídos logicamente; as contagens não representam necessariamente itens distintos e não foram verificadas no banco de produção. Cadastros excluídos continuam indisponíveis no formulário.
+- Implementação: `scripts/bib-018-auditar-vinculos.mjs` consulta em transação somente de leitura e apresenta os pares, compara contagem e assinatura dos alvos, e destaca outros vínculos com cadastros excluídos ou autoria distinta. Casos adicionais não são removidos automaticamente.
+- Verificação: testes do relatório e do migrador passaram; na base dev já migrada, os quatro alvos tinham zero vínculos, sem vínculos adicionais excluídos nem autoria distinta. O comando retorna divergência nessa condição, pois o diagnóstico é para antes do corte. A inspeção do destino de produção permanece na BIB-028.
+
+
+### BIB-029 — Investigar erros de sessão durante pré-renderização
+
+- Objetivo: investigar os erros `HANGING_PROMISE_REJECTION` registrados pelo Better Auth durante pré-renderização ou prefetch de rotas autenticadas na execução de produção.
+- Aceite: identificar a causa, corrigir o fluxo de sessão e verificar a navegação e os logs em build de produção.
+- Implementação: a consulta de sessão aguarda uma requisição real com `connection()`, impedindo a busca ao banco durante a pré-renderização parcial interrompida.
+- Verificação: `npm run check`, `npm run build` e navegação autenticada em produção local, com prefetch de rotas e mutação autenticada, sem os erros de sessão nos logs. Dados temporários removidos.
+
+
+### BIB-023 — Adaptar itens e autorização às bibliotecas
+
+- Objetivo: permitir associar itens a bibliotecas acessíveis e mostrar o acervo compartilhado respeitando a autoria do cadastro.
+- Depende de: BIB-021, BIB-022 e preparação do banco.
+- Aceite: o cadastro exige exatamente uma biblioteca acessível e o item permanece nessa biblioteca; não há transferência. O local opcional deve pertencer a ela. A listagem reúne itens de bibliotecas acessíveis e oferece filtro de bibliotecas na URL. Itens novos ficam visíveis a todos que têm acesso à biblioteca. Somente o usuário que cadastrou o item pode editá-lo ou removê-lo enquanto tiver acesso à biblioteca, com validação no servidor em todas as entradas, inclusive URL direta. Adaptar detalhe, filtros, dashboard, busca Google Books e tratamento de relações históricas; verificar acesso, paginação, isolamento e concorrência em base isolada.
+- Progresso: cadastro em biblioteca própria ou compartilhada, biblioteca imutável, local da mesma biblioteca, histórico de movimentações, edição e exclusão lógica restritas ao criador com acesso, filtros de locais e de metadados associados aos itens acessíveis e contagem de itens acessíveis no dashboard.
+- Verificação: cadastro compartilhado e edição no navegador, com layout em 320, 768 e 1440 px; testes na base de desenvolvimento para permissões, movimentação, exclusão lógica e concorrência com revogação. Dados temporários removidos. `npm run check`, `npm run build` e testes dos contratos passaram.
+- Integração: catálogo global e locais hierárquicos concluídos nas BIB-024 e BIB-025; testes de acesso e compartilhamento executados novamente após a integração.
+
+### BIB-025 — Substituir localização por locais hierárquicos
+
+- Objetivo: criar locais como estantes, prateleiras e caixas, que podem estar dentro de outros locais, para alocar livros; substituir o cadastro atual de localização.
+- Depende de: BIB-021 e preparação do banco.
+- Aceite: cada local pertence a uma biblioteca, é acessível a quem tem acesso a ela e pode ter um local pai da mesma biblioteca; a hierarquia impede ciclos. Cada item pode ter um local atual opcional, pertencente à sua biblioteca. Somente o proprietário da biblioteca pode criar, editar ou excluir seus locais, com autorização validada no servidor; a exclusão é impedida enquanto houver vínculo atual com item, inclusive removido logicamente, ou locais filhos ativos. Filhos removidos logicamente e vínculos históricos encerrados são preservados e não impedem a exclusão lógica do local. Locais e vínculos item-local usam exclusão lógica; cada movimentação registra sua data e preserva o histórico, sem perder o local anterior, inclusive ao retirar a alocação. Operações concorrentes não podem gerar mais de um local atual. A transição das localizações existentes e seus vínculos é revisável e preserva os dados. Adaptar formulário, consultas, filtros, dashboard e gerenciamento de cadastros.
+- Regras confirmadas: os vínculos migrados das localizações atuais terão data inicial desconhecida, sem atribuir a data da migração como data da movimentação; novas movimentações terão sua data registrada. O detalhe do item mostra seu histórico de locais a todos com acesso à biblioteca, com o local e as datas de entrada e saída; apresenta `data de entrada desconhecida` quando aplicável.
+- Regra confirmada para a transição: criar um local sem pai para cada localização existente com proprietário válido, preservando o nome, o proprietário por meio da biblioteca padrão e os vínculos correspondentes. Itens sem localização permanecem sem local; vínculos antigos com localização excluída logicamente ou de outro usuário ficam preservados para revisão, sem serem apresentados como local atual do item. Preparar uma migração reproduzível, preferencialmente compatível com Drizzle Kit, na BIB-027.
+- Progresso: tela de locais das bibliotecas acessíveis, criação e edição pelo proprietário, hierarquia com prevenção de ciclos, exclusão lógica bloqueada por filho ativo ou item vinculado, histórico de movimentações no detalhe e contagem de locais no dashboard. O cadastro antigo de localizações foi substituído.
+- Verificação: `npm run check`, `npm run build` e testes na base dev para autorização, ciclos, filhos, vínculo de item removido logicamente, histórico e concorrência entre exclusão e criação de filho ou alocação de item; no navegador, criação de local filho, bloqueio de remoção, acesso de participante, histórico com data desconhecida e local excluído, e layout em 320, 768 e 1440 px. Dados temporários removidos. Filtros e formulário mostram o caminho hierárquico dos locais.
+
+### BIB-024 — Tornar autores, gêneros e editoras globais
+
+- Objetivo: permitir que todos os usuários listem e criem autores, gêneros e editoras, sem tornar esses cadastros privados.
+- Implementação: catálogo ativo global nas listagens, formulário, filtros, detalhe, dashboard e Google Books. O `ownerUuid` identifica o criador. Somente `ADM` pode editar ou excluir; a administração do tipo é feita no banco. A BIB-027 preparou a remoção dos 60 vínculos específicos autorizados, e a auditoria do destino permanece na BIB-018 e no corte BIB-028.
+- Verificação: `npm run check`, `npm run build` e testes na base dev para metadados de outro usuário, vínculos, filtros, criação por usuário comum, alterações por `ADM`, bloqueio para usuário comum e para registros vinculados. No navegador, ações disponíveis conforme o perfil, bloqueio de URL direta, busca real no Google Books, seleção de editora global e salvamento do item; duplicidade de autor gerou sugestão para revisão. Dados temporários removidos.
+
 ### BIB-022 — Gerenciar bibliotecas e compartilhamentos
 
 - Objetivo: permitir criar bibliotecas, consultar as próprias e as compartilhadas e gerenciar compartilhamentos.
 - Aceite: o proprietário cria e renomeia bibliotecas, gerencia compartilhamentos e não pode excluir a biblioteca padrão nem bibliotecas com itens ou locais; a exclusão válida encerra compartilhamentos. Participantes podem sair. O acesso automático exige e-mail correspondente verificado. A tela identifica o proprietário e abre os itens com o filtro da biblioteca aplicado.
 - Verificação: no navegador, criação, renomeação, convite para e-mail futuro, bloqueio de duplicata, revogação, exclusão de biblioteca vazia, link filtrado, detalhe compartilhado e preservação do filtro ao pesquisar; layout sem rolagem horizontal em 320, 768 e 1440 px. Na base dev, `scripts/bib-022-access-check.ts` verificou criação concorrente de biblioteca padrão, acesso de proprietário, participante e terceiro, normalização e troca de e-mail, e-mail não verificado, saída, revogação, proteção contra exclusão da padrão e com vínculos, encerramento de compartilhamento, filtros, metadados, paginação e bloqueios concorrentes. O fluxo legado de item e histórico de local também foi verificado. Dados temporários removidos; `npm run check`, `npm run build` e testes dos contratos passaram.
-- Limite: a criação de itens em bibliotecas compartilhadas, os filtros completos de metadados e a adaptação integral de edição, dashboard e locais permanecem na BIB-023 e nas tarefas seguintes.
+- Integração posterior: criação de itens compartilhados, filtros, edição, dashboard e locais foram concluídos nas BIB-023 a BIB-025.
 
 ### BIB-027 — Preparar migração reproduzível para bibliotecas e locais
 
@@ -75,14 +81,14 @@ Nenhuma tarefa no momento.
 - Aceite: migração e procedimento revisáveis, testados em base isolada, com verificações de integridade, concorrência, tratamento de falhas e plano de recuperação; implantação em produção exige preparação e versão adaptada.
 - Implementação: histórico separado em `drizzle/migrations/`, com baseline, estruturas, conversão e biblioteca obrigatória. A preparação do corte e da recuperação está em `docs/bib-027-implantacao.md`.
 - Verificação: auditoria prévia de 13 tabelas sem divergências nas verificações implementadas; testes revertidos do migrador real, inclusive falha e concorrência. `drizzle-kit migrate` aplicado à base dev autorizada e executado novamente sem reaplicar as etapas; 4 migrações registradas. Conferidos 774 itens preservados e com biblioteca, 10 bibliotecas padrão para 10 usuários, 9 localizações convertidas e 774 vínculos atuais sem data inicial inventada; sem divergências nas correspondências verificadas. Os 60 vínculos ocultos autorizados foram removidos. `npm run check`, teste local do migrador e `npm run build` passaram.
-- Limites: a versão atual da aplicação ainda não suporta gravar itens com biblioteca e precisa ser adaptada. A produção não foi alterada; o corte será tratado na BIB-028, após as funcionalidades e confirmação do destino e backup.
+- Limites: a produção não foi alterada; o corte será tratado na BIB-028, após confirmação do destino e backup.
 
 ### BIB-021 — Definir o modelo e a transição para bibliotecas compartilhadas
 
 - Objetivo: especificar bibliotecas, seus itens e compartilhamentos, preservando os dados existentes e definindo uma transição segura para o banco e a aplicação.
-- Aceite: regras de produto e proposta revisável de transição documentadas em `docs/bib-021-modelo-transicao.md`, incluindo bibliotecas padrão, itens existentes e excluídos logicamente, propriedade e autoria desconhecidas, implantação, concorrência, validação isolada e recuperação.
+- Aceite: regras de produto e proposta revisável de transição documentadas em `docs/bib-021-modelo-transicao.md`, incluindo bibliotecas padrão, itens existentes e excluídos logicamente, propriedade e autoria, implantação, concorrência, validação isolada e recuperação.
 - Regras: cada usuário tem uma biblioteca padrão renomeável e não excluível; cada item pertence a uma única biblioteca e somente seu criador pode editá-lo ou removê-lo enquanto tiver acesso. Locais pertencem à biblioteca e são compartilhados com ela; o compartilhamento por e-mail verificado independe de aceite. Detalhes e demais regras estão nas BIB-022 a BIB-025 e na proposta.
-- Transição: não será criado proprietário fantasma. Se a migração encontrar item sem proprietário válido, deve interromper e preservar os dados para revisão. Autoria histórica desconhecida dos cadastros é identificada sem atribuí-la falsamente e os valores originais ficam na auditoria. Os 60 vínculos ocultos identificados na base de desenvolvimento serão excluídos na migração conforme decisão posterior do usuário; outros casos sem regra aprovada serão revistos. A migração, inspeção do banco e validação isolada estão na BIB-027; a auditoria dos vínculos históricos está na BIB-018.
+- Transição: não será criado proprietário fantasma. Se a migração encontrar item sem proprietário válido, deve interromper e preservar os dados para revisão. O usuário confirmou que `ownerUuid` identifica o criador dos cadastros existentes. Os 60 vínculos ocultos identificados na base de desenvolvimento serão excluídos na migração conforme decisão posterior do usuário; outros casos sem regra aprovada serão revistos. A migração, inspeção do banco e validação isolada estão na BIB-027; a auditoria dos vínculos históricos está na BIB-018.
 - Verificação: regras confrontadas com o mapeamento e os fluxos atuais de autenticação, itens e cadastros. Nenhuma alteração ou consulta ao banco foi feita nesta tarefa; a proposta ainda não é uma migração executável.
 
 ### BIB-020 — Preparar banco de produção para os metadados de livros

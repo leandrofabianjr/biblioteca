@@ -20,7 +20,7 @@ export async function getRelationList(type: RelationType, ownerUuid: string, sea
   const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
   const query = listQuerySchema.parse({ page: first(searchParams.page), pageSize: first(searchParams.pageSize), search: first(searchParams.search) });
   const { table, label } = relationTable(type);
-  const where = and(eq(table.ownerUuid, ownerUuid), isNull(table.deletedAt), query.search ? ilike(label, `%${query.search}%`) : undefined);
+  const where = and(type === "location" ? eq(table.ownerUuid, ownerUuid) : undefined, isNull(table.deletedAt), query.search ? ilike(label, `%${query.search}%`) : undefined);
   const total = (await db.select({ total: count() }).from(table).where(where))[0]?.total ?? 0;
   const page = getPageInRange(query.page, total, query.pageSize);
   const pageQuery = { ...query, page };
@@ -30,5 +30,5 @@ export async function getRelationList(type: RelationType, ownerUuid: string, sea
 
 export async function getRelation(type: RelationType, ownerUuid: string, uuid: string) {
   const { table, label } = relationTable(type);
-  return (await db.select({ id: table.uuid, label }).from(table).where(and(eq(table.uuid, uuid), eq(table.ownerUuid, ownerUuid), isNull(table.deletedAt))).limit(1))[0];
+  return (await db.select({ id: table.uuid, label }).from(table).where(and(eq(table.uuid, uuid), type === "location" ? eq(table.ownerUuid, ownerUuid) : undefined, isNull(table.deletedAt))).limit(1))[0];
 }

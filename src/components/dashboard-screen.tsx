@@ -11,7 +11,7 @@ export function DashboardScreen({ totals, user }: { totals: DashboardTotals; use
     { label: "Autores", href: "/autores", total: totals.authors, icon: UsersRound },
     { label: "Gêneros", href: "/generos", total: totals.genres, icon: Tags },
     { label: "Editoras", href: "/editoras", total: totals.publishers, icon: PenLine },
-    { label: "Localizações", href: "/localizacoes", total: totals.locations, icon: MapPin },
+    { label: "Locais", href: "/localizacoes", total: totals.locations, icon: MapPin },
   ];
   return <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-8">
     <header className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-secondary p-5 text-secondary-foreground sm:p-7">

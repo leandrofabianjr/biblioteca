@@ -37,18 +37,17 @@ export async function saveItemFor(ownerUuid: string, input: ItemFormValues, item
       else if (relation.type === "publisher") await tx.insert(publisher).values({ uuid: relation.id, ownerUuid, name: relation.label });
       else {
         if (lockedLibrary.ownerUuid !== ownerUuid) throw new Error("Somente o proprietário pode criar locais.");
-        await tx.insert(location).values({ uuid: relation.id, ownerUuid, description: relation.label });
         await tx.insert(place).values({ uuid: relation.id, libraryUuid: values.libraryUuid, description: relation.label });
       }
     }
 
     // Bloqueios em ordem estável preservam as relações durante a gravação.
     const authors = values.authorIds.length ? await tx.select({ uuid: author.uuid }).from(author)
-      .where(and(inArray(author.uuid, values.authorIds), eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt))).orderBy(asc(author.uuid)).for("update") : [];
+      .where(and(inArray(author.uuid, values.authorIds), isNull(author.deletedAt))).orderBy(asc(author.uuid)).for("update") : [];
     const genres = values.genreIds.length ? await tx.select({ uuid: genre.uuid }).from(genre)
-      .where(and(inArray(genre.uuid, values.genreIds), eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))).orderBy(asc(genre.uuid)).for("update") : [];
+      .where(and(inArray(genre.uuid, values.genreIds), isNull(genre.deletedAt))).orderBy(asc(genre.uuid)).for("update") : [];
     const publishers = values.publisherIds.length ? await tx.select({ uuid: publisher.uuid }).from(publisher)
-      .where(and(inArray(publisher.uuid, values.publisherIds), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))).orderBy(asc(publisher.uuid)).for("update") : [];
+      .where(and(inArray(publisher.uuid, values.publisherIds), isNull(publisher.deletedAt))).orderBy(asc(publisher.uuid)).for("update") : [];
     const places = values.locationUuid ? await tx.select({ uuid: place.uuid }).from(place)
       .where(and(eq(place.uuid, values.locationUuid), eq(place.libraryUuid, values.libraryUuid), isNull(place.deletedAt))).for("update") : [];
     if (authors.length !== values.authorIds.length || genres.length !== values.genreIds.length || publishers.length !== values.publisherIds.length || (values.locationUuid && places.length !== 1)) {
@@ -68,9 +67,9 @@ export async function saveItemFor(ownerUuid: string, input: ItemFormValues, item
         .where(and(eq(item.uuid, target), eq(item.ownerUuid, ownerUuid), isNull(item.deletedAt))).returning({ uuid: item.uuid });
       if (!updated.length) throw new Error("Item não encontrado.");
       // Vínculos históricos indisponíveis não são enviados ao cliente e permanecem intactos.
-      await tx.delete(itemAuthors).where(and(eq(itemAuthors.itemUuid, target), inArray(itemAuthors.authorUuid, tx.select({ uuid: author.uuid }).from(author).where(and(eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt))))));
-      await tx.delete(itemGenres).where(and(eq(itemGenres.itemUuid, target), inArray(itemGenres.genreUuid, tx.select({ uuid: genre.uuid }).from(genre).where(and(eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))))));
-      await tx.delete(itemPublishers).where(and(eq(itemPublishers.itemUuid, target), inArray(itemPublishers.publisherUuid, tx.select({ uuid: publisher.uuid }).from(publisher).where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))))));
+      await tx.delete(itemAuthors).where(and(eq(itemAuthors.itemUuid, target), inArray(itemAuthors.authorUuid, tx.select({ uuid: author.uuid }).from(author).where(isNull(author.deletedAt)))));
+      await tx.delete(itemGenres).where(and(eq(itemGenres.itemUuid, target), inArray(itemGenres.genreUuid, tx.select({ uuid: genre.uuid }).from(genre).where(isNull(genre.deletedAt)))));
+      await tx.delete(itemPublishers).where(and(eq(itemPublishers.itemUuid, target), inArray(itemPublishers.publisherUuid, tx.select({ uuid: publisher.uuid }).from(publisher).where(isNull(publisher.deletedAt)))));
     } else {
       await tx.insert(item).values({ uuid: target, ownerUuid, libraryUuid: values.libraryUuid, description: values.description, year: values.year, locationUuid: locationForWrite, isbn: values.isbn, coverUrl: values.coverUrl, subtitle: values.subtitle, synopsis: values.synopsis, language: values.language, pageCount: values.pageCount, googleBooksVolumeId: values.googleBooksVolumeId });
     }

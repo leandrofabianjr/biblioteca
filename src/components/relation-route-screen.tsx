@@ -9,6 +9,7 @@ import type { RelationType } from "@/dto/relation-create";
 import { getRelation } from "@/lib/relation-data";
 import { interceptedRouteParam } from "@/lib/intercepted-route";
 import { getSession } from "@/lib/session";
+import { isAdministrator } from "@/lib/administrator";
 
 type RelationRouteParams = { resource: string; id?: string };
 
@@ -36,6 +37,7 @@ export function RelationRouteScreen({ resource, id, modal = false }: { resource:
 async function RelationRouteForm({ type, resource, id, modal }: { type: RelationType; resource: string; id?: string; modal: boolean }) {
   const session = await getSession();
   if (!session) notFound();
+  if (id && type !== "location" && !await isAdministrator(session.user.id)) notFound();
   const existing = id ? await getRelation(type, session.user.id, id) : undefined;
   if (id && !existing) notFound();
   return <RelationForm type={type} pathname={`/${resource}`} id={id} label={existing?.label} modal={modal} />;

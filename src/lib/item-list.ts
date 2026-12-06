@@ -6,13 +6,11 @@ import {
   count,
   desc,
   eq,
-  exists,
   gte,
   ilike,
   inArray,
   isNull,
   lte,
-  or,
 } from "drizzle-orm";
 
 import type { ListSearchParams, RelationOption } from "@/dto/common";
@@ -33,6 +31,7 @@ import {
 import { db } from "@/db";
 import { accessibleLibrary } from "@/lib/library-access";
 import { getLibraries } from "@/lib/library-data";
+import { placeLabels } from "@/lib/place-label";
 import {
   createPaginatedResult,
   getPageInRange,
@@ -94,7 +93,6 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
           .where(
             and(
               inArray(author.uuid, query.authorIds),
-              eq(author.ownerUuid, item.ownerUuid),
               isNull(author.deletedAt),
             ),
           ),
@@ -111,7 +109,6 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
           .where(
             and(
               inArray(genre.uuid, query.genreIds),
-              eq(genre.ownerUuid, item.ownerUuid),
               isNull(genre.deletedAt),
             ),
           ),
@@ -128,7 +125,6 @@ function itemWhereConditions(ownerUuid: string, query: ItemListQuery) {
           .where(
             and(
               inArray(publisher.uuid, query.publisherIds),
-              eq(publisher.ownerUuid, item.ownerUuid),
               isNull(publisher.deletedAt),
             ),
           ),
@@ -177,27 +173,19 @@ function itemOrder(query: ItemListQuery) {
 }
 
 async function getItemFilterOptions(ownerUuid: string): Promise<ItemFilterOptions> {
-  const [authors, genres, locations, publishers, accessibleLibraries] = await Promise.all([
+  const [authors, genres, locationRows, publishers, accessibleLibraries] = await Promise.all([
     db
       .select({ id: author.uuid, label: author.name })
       .from(author)
-      .where(and(isNull(author.deletedAt), or(eq(author.ownerUuid, ownerUuid), exists(
-        db.select({ id: itemAuthors.itemUuid }).from(itemAuthors)
-          .innerJoin(item, eq(itemAuthors.itemUuid, item.uuid))
-          .where(and(eq(itemAuthors.authorUuid, author.uuid), eq(author.ownerUuid, item.ownerUuid), isNull(item.deletedAt), accessibleLibrary(item.libraryUuid, ownerUuid))),
-      ))))
+      .where(isNull(author.deletedAt))
       .orderBy(asc(author.name)),
     db
       .select({ id: genre.uuid, label: genre.description })
       .from(genre)
-      .where(and(isNull(genre.deletedAt), or(eq(genre.ownerUuid, ownerUuid), exists(
-        db.select({ id: itemGenres.itemUuid }).from(itemGenres)
-          .innerJoin(item, eq(itemGenres.itemUuid, item.uuid))
-          .where(and(eq(itemGenres.genreUuid, genre.uuid), eq(genre.ownerUuid, item.ownerUuid), isNull(item.deletedAt), accessibleLibrary(item.libraryUuid, ownerUuid))),
-      ))))
+      .where(isNull(genre.deletedAt))
       .orderBy(asc(genre.description)),
     db
-      .select({ id: place.uuid, label: place.description })
+      .select({ id: place.uuid, label: place.description, libraryId: place.libraryUuid, parentId: place.parentUuid })
       .from(place)
       .innerJoin(library, eq(place.libraryUuid, library.uuid))
       .where(and(accessibleLibrary(place.libraryUuid, ownerUuid), isNull(place.deletedAt)))
@@ -205,16 +193,14 @@ async function getItemFilterOptions(ownerUuid: string): Promise<ItemFilterOption
     db
       .select({ id: publisher.uuid, label: publisher.name })
       .from(publisher)
-      .where(and(isNull(publisher.deletedAt), or(eq(publisher.ownerUuid, ownerUuid), exists(
-        db.select({ id: itemPublishers.itemUuid }).from(itemPublishers)
-          .innerJoin(item, eq(itemPublishers.itemUuid, item.uuid))
-          .where(and(eq(itemPublishers.publisherUuid, publisher.uuid), eq(publisher.ownerUuid, item.ownerUuid), isNull(item.deletedAt), accessibleLibrary(item.libraryUuid, ownerUuid))),
-      ))))
+      .where(isNull(publisher.deletedAt))
       .orderBy(asc(publisher.name)),
     getLibraries(ownerUuid),
   ]);
 
-  return { authors, genres, locations, publishers, libraries: accessibleLibraries.map((entry) => ({ id: entry.id, label: `${entry.name} — ${entry.isOwner ? "Sua biblioteca" : entry.ownerName}` })) };
+  const libraries = accessibleLibraries.map((entry) => ({ id: entry.id, label: `${entry.name} — ${entry.isOwner ? "Sua biblioteca" : entry.ownerName}` }));
+  const locations = placeLabels(locationRows).map((entry) => ({ id: entry.id, label: `${libraries.find((library) => library.id === entry.libraryId)?.label ?? "Biblioteca"} / ${entry.label}` }));
+  return { authors, genres, locations, publishers, libraries };
 }
 
 export async function getItemList(
@@ -265,7 +251,6 @@ export async function getItemList(
           .where(
             and(
               inArray(itemAuthors.itemUuid, itemUuids),
-              eq(author.ownerUuid, item.ownerUuid),
               accessibleLibrary(item.libraryUuid, ownerUuid),
               isNull(item.deletedAt),
               isNull(author.deletedAt),
@@ -280,7 +265,6 @@ export async function getItemList(
           .where(
             and(
               inArray(itemGenres.itemUuid, itemUuids),
-              eq(genre.ownerUuid, item.ownerUuid),
               accessibleLibrary(item.libraryUuid, ownerUuid),
               isNull(item.deletedAt),
               isNull(genre.deletedAt),
@@ -295,7 +279,6 @@ export async function getItemList(
           .where(
             and(
               inArray(itemPublishers.itemUuid, itemUuids),
-              eq(publisher.ownerUuid, item.ownerUuid),
               accessibleLibrary(item.libraryUuid, ownerUuid),
               isNull(item.deletedAt),
               isNull(publisher.deletedAt),

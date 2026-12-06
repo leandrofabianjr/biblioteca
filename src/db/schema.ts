@@ -15,6 +15,14 @@ export const user = pgTable("user", {
 	image: varchar("profile_picture_url"),
 });
 
+export const specialUser = pgTable("special_user", {
+	userUuid: uuid().notNull().references(() => user.id),
+	type: varchar().notNull(),
+}, (table) => [
+	primaryKey({ columns: [table.userUuid, table.type] }),
+	check("special_user_type_check", sql`${table.type} IN ('ADM')`),
+]);
+
 // Estruturas conferidas na base de desenvolvimento apos a BIB-027.
 export const library = pgTable("library", {
 	uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),

@@ -6,25 +6,27 @@ import { author, genre, item, itemAuthors, itemGenres, itemPlace, itemPublishers
 import type { ItemFormInput } from "@/dto/item-form";
 import { accessibleLibrary } from "@/lib/library-access";
 import { getLibraries } from "@/lib/library-data";
+import { placeLabels } from "@/lib/place-label";
 
 export async function getItemFormData(ownerUuid: string, itemUuid?: string) {
-  const [authors, genres, locations, publishers, libraries] = await Promise.all([
-    db.select({ id: author.uuid, label: author.name }).from(author).where(and(eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt))),
-    db.select({ id: genre.uuid, label: genre.description }).from(genre).where(and(eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))),
-    db.select({ id: place.uuid, label: place.description, libraryId: place.libraryUuid }).from(place)
+  const [authors, genres, locationRows, publishers, libraries] = await Promise.all([
+    db.select({ id: author.uuid, label: author.name }).from(author).where(isNull(author.deletedAt)),
+    db.select({ id: genre.uuid, label: genre.description }).from(genre).where(isNull(genre.deletedAt)),
+    db.select({ id: place.uuid, label: place.description, libraryId: place.libraryUuid, parentId: place.parentUuid }).from(place)
       .where(and(accessibleLibrary(place.libraryUuid, ownerUuid), isNull(place.deletedAt))),
-    db.select({ id: publisher.uuid, label: publisher.name }).from(publisher).where(and(eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))),
+    db.select({ id: publisher.uuid, label: publisher.name }).from(publisher).where(isNull(publisher.deletedAt)),
     getLibraries(ownerUuid),
   ]);
+  const locations = placeLabels(locationRows);
   const choices = libraries.map(({ id, name, ownerName, isOwner, isDefault }) => ({ id, label: `${name} — ${isOwner ? "Sua biblioteca" : ownerName}`, isOwner, isDefault }));
   const defaults: ItemFormInput = { libraryUuid: choices.find((entry) => entry.isOwner && entry.isDefault)?.id ?? "", authorIds: [], description: "", genreIds: [], locationUuid: "", publisherIds: [], year: String(new Date().getFullYear()), isbn: "", coverUrl: "", subtitle: "", synopsis: "", language: "", pageCount: "", googleBooksVolumeId: "", newRelations: [] };
   if (!itemUuid) return { authors, defaults, genres, locations, publishers, libraries: choices };
   const existing = (await db.select().from(item).where(and(eq(item.uuid, itemUuid), eq(item.ownerUuid, ownerUuid), accessibleLibrary(item.libraryUuid, ownerUuid), isNull(item.deletedAt))).limit(1))[0];
   if (!existing) return null;
   const [itemAuthorsRows, itemGenresRows, itemPublishersRows, currentPlaces] = await Promise.all([
-    db.select({ id: itemAuthors.authorUuid }).from(itemAuthors).innerJoin(author, eq(itemAuthors.authorUuid, author.uuid)).where(and(eq(itemAuthors.itemUuid, itemUuid), eq(author.ownerUuid, ownerUuid), isNull(author.deletedAt))),
-    db.select({ id: itemGenres.genreUuid }).from(itemGenres).innerJoin(genre, eq(itemGenres.genreUuid, genre.uuid)).where(and(eq(itemGenres.itemUuid, itemUuid), eq(genre.ownerUuid, ownerUuid), isNull(genre.deletedAt))),
-    db.select({ id: itemPublishers.publisherUuid }).from(itemPublishers).innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid)).where(and(eq(itemPublishers.itemUuid, itemUuid), eq(publisher.ownerUuid, ownerUuid), isNull(publisher.deletedAt))),
+    db.select({ id: itemAuthors.authorUuid }).from(itemAuthors).innerJoin(author, eq(itemAuthors.authorUuid, author.uuid)).where(and(eq(itemAuthors.itemUuid, itemUuid), isNull(author.deletedAt))),
+    db.select({ id: itemGenres.genreUuid }).from(itemGenres).innerJoin(genre, eq(itemGenres.genreUuid, genre.uuid)).where(and(eq(itemGenres.itemUuid, itemUuid), isNull(genre.deletedAt))),
+    db.select({ id: itemPublishers.publisherUuid }).from(itemPublishers).innerJoin(publisher, eq(itemPublishers.publisherUuid, publisher.uuid)).where(and(eq(itemPublishers.itemUuid, itemUuid), isNull(publisher.deletedAt))),
     db.select({ id: itemPlace.placeUuid }).from(itemPlace).where(and(eq(itemPlace.itemUuid, itemUuid), isNull(itemPlace.endedAt))),
   ]);
   const currentId = currentPlaces[0]?.id;
