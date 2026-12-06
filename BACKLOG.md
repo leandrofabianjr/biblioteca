@@ -7,12 +7,6 @@ A ordem das tarefas em cada estado indica a prioridade.
 
 ## A fazer
 
-### BIB-026 — Administrar cadastros globais duplicados
-
-- Objetivo: disponibilizar futuramente uma tela administrativa para identificar e tratar autores, gêneros e editoras duplicados, preservando os vínculos com itens e o histórico de autoria.
-- Depende de: BIB-024 e definição das permissões administrativas para tratamento de duplicatas.
-- Aceite: as regras de identificação, revisão e resolução de duplicatas são aprovadas antes da implementação; a operação preserva os dados e vínculos, é validada no servidor e testada em base isolada.
-
 ### BIB-028 — Implantar bibliotecas e migração em produção
 
 - Objetivo: realizar o corte do banco e da aplicação adaptada para bibliotecas em produção, em uma janela coordenada.
@@ -24,6 +18,12 @@ A ordem das tarefas em cada estado indica a prioridade.
 Nenhuma tarefa no momento.
 
 ## Concluídas
+
+### BIB-026 — Administrar cadastros globais duplicados
+
+- Objetivo: disponibilizar uma tela administrativa para identificar e tratar autores, gêneros e editoras duplicados, preservando os vínculos dos itens.
+- Implementação: sugestões e seleção manual para usuários `ADM`; transferência transacional dos vínculos e exclusão física do duplicado, sem tabela de auditoria, conforme `docs/bib-026-proposta-duplicados.md`. A tela mescla um duplicado por operação.
+- Verificação: `npm run check`, `npm run build` e teste de validação passaram. Na base dev, testes com dados temporários verificaram os três tipos, acesso, itens excluídos logicamente, vínculos já existentes, rollback após transferência, concorrência e formulário antigo. No navegador, mesclagem, acesso negado para usuário comum e layout em 320, 768 e 1440 px. Dados temporários removidos.
 
 ### BIB-018 — Auditar relações históricas indisponíveis
 
