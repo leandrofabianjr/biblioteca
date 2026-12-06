@@ -6,12 +6,19 @@ import type { ItemFormValues } from "@/dto/item-form";
 import { saveItemFor } from "@/lib/item-save";
 import { getSession } from "@/lib/session";
 import { removeItemFor } from "@/lib/item-remove";
+import { reportServerError } from "@/lib/rollbar-server";
 import { z } from "zod";
 
 export async function saveItem(input: ItemFormValues, itemUuid?: string) {
   const session = await getSession();
   if (!session) throw new Error("Não autorizado.");
-  const result = await saveItemFor(session.user.id, input, itemUuid);
+  let result: Awaited<ReturnType<typeof saveItemFor>>;
+  try {
+    result = await saveItemFor(session.user.id, input, itemUuid);
+  } catch (error) {
+    await reportServerError(error, { operation: "saveItem", itemUuid: itemUuid ?? "new" });
+    throw error;
+  }
   revalidatePath("/itens");
   revalidatePath("/bibliotecas");
   revalidatePath("/inicio");
