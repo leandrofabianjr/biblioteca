@@ -21,7 +21,7 @@ export function DashboardScreen({ totals, user }: { totals: DashboardTotals; use
       <a className={buttonVariants()} href="/itens/novo"><Plus aria-hidden="true" data-icon="inline-start" />Cadastrar item</a>
     </header>
     <section aria-labelledby="dashboard-summary" className="space-y-4">
-      <div><h2 id="dashboard-summary" className="text-lg font-semibold">Seu acervo em números</h2><p className="mt-1 text-sm text-muted-foreground">Acesse e organize cada parte da sua coleção.</p></div>
+      <div><h2 id="dashboard-summary" className="text-lg font-semibold">Seu acervo em números</h2><p className="mt-1 text-sm text-muted-foreground">Veja um resumo da sua coleção.</p></div>
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-5">
         {entries.map(({ href, label, total, icon: Icon }) => <Link key={href} href={href} className="group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"><Card className="h-full transition-colors group-hover:bg-accent"><CardContent><div className="flex items-center justify-between gap-2"><span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Icon aria-hidden="true" className="size-4" /></span><ArrowRight aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></div><p className="mt-4 text-2xl font-semibold tabular-nums">{total.toLocaleString("pt-BR")}</p><p className="mt-1 text-sm text-muted-foreground">{label}</p></CardContent></Card></Link>)}
       </div>
