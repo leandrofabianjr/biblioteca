@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ThemeProvider } from '@/components/theme-provider';
+import { AppRollbarProvider } from '@/components/rollbar-provider';
 
 import { cn } from '@/lib/utils';
 import { Inter } from 'next/font/google';
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           disableTransitionOnChange
           enableSystem
         >
-          {children}
+          <AppRollbarProvider>{children}</AppRollbarProvider>
         </ThemeProvider>
       </body>
     </html>

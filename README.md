@@ -10,6 +10,7 @@ Aplicação web para organizar um acervo pessoal, administrar bibliotecas compar
 - PostgreSQL no Neon, acessado com `@neondatabase/serverless`
 - Drizzle ORM e Drizzle Kit
 - Better Auth com login exclusivo pelo Google
+- Rollbar para monitoramento de erros em produção
 - Zod e React Hook Form para validação de entradas
 
 ## Funcionalidades
@@ -49,6 +50,10 @@ Aplicação web para organizar um acervo pessoal, administrar bibliotecas compar
    GOOGLE_CLIENT_SECRET=...
    # Opcional: necessário apenas para recursos que usam diretamente a API do Google.
    GOOGLE_API_KEY=...
+
+   # Tokens do projeto Rollbar.
+   NEXT_PUBLIC_ROLLBAR_CLIENT_TOKEN=...
+   ROLLBAR_SERVER_TOKEN=...
    ```
 
    No Google Cloud, cadastre `http://localhost:3000/api/auth/callback/google` como URI de redirecionamento autorizado.
@@ -60,6 +65,8 @@ Aplicação web para organizar um acervo pessoal, administrar bibliotecas compar
    ```
 
 4. Acesse [http://localhost:3000](http://localhost:3000) e entre com uma conta Google.
+
+Os tokens devem ser criados em **Project → Settings → Project Access Tokens** no Rollbar. Use um token com escopo `post_client_item` em `NEXT_PUBLIC_ROLLBAR_CLIENT_TOKEN` e um token separado com escopo `post_server_item` em `ROLLBAR_SERVER_TOKEN`. O token do servidor nunca deve usar o prefixo `NEXT_PUBLIC_`.
 
 ## Comandos
 
