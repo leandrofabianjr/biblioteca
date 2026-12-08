@@ -32,9 +32,9 @@ export async function saveItemFor(ownerUuid: string, input: ItemFormValues, item
       pendingIds.add(relation.id);
       const selected = relation.type === "author" ? values.authorIds.includes(relation.id) : relation.type === "genre" ? values.genreIds.includes(relation.id) : relation.type === "publisher" ? values.publisherIds.includes(relation.id) : values.locationUuid === relation.id;
       if (!selected) continue;
-      if (relation.type === "author") await tx.insert(author).values({ uuid: relation.id, ownerUuid, name: relation.label });
-      else if (relation.type === "genre") await tx.insert(genre).values({ uuid: relation.id, ownerUuid, description: relation.label });
-      else if (relation.type === "publisher") await tx.insert(publisher).values({ uuid: relation.id, ownerUuid, name: relation.label });
+      if (relation.type === "author") await tx.insert(author).values({ uuid: relation.id, ownerUuid, name: relation.label }).onConflictDoNothing();
+      else if (relation.type === "genre") await tx.insert(genre).values({ uuid: relation.id, ownerUuid, description: relation.label }).onConflictDoNothing();
+      else if (relation.type === "publisher") await tx.insert(publisher).values({ uuid: relation.id, ownerUuid, name: relation.label }).onConflictDoNothing();
       else {
         if (lockedLibrary.ownerUuid !== ownerUuid) throw new Error("Somente o proprietário pode criar locais.");
         await tx.insert(place).values({ uuid: relation.id, libraryUuid: values.libraryUuid, description: relation.label });
